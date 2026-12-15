@@ -6,7 +6,7 @@ const message = result.querySelector('textarea')
 const copy = document.querySelector('#copiar')
 
 document.querySelectorAll('h3').forEach(title => service.add(new Option(title.textContent)))
-document.querySelectorAll('nav button, main button').forEach(button => {
+document.querySelectorAll('nav button, main button, footer button').forEach(button => {
   button.onclick = () => {
     service.selectedIndex = 0
     const card = button.closest('article')

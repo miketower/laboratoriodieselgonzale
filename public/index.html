@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="es-MX">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratorio de Diesel Martínez | Monterrey, N.L.</title>
 <link rel="stylesheet" href="style.css">
+</head>
+<body>
 <header id="inicio">
 <nav>
 <a class="brand" href="#inicio"><img src="martinez.jpeg" alt=""><span>Laboratorio de Diesel <b>Martínez</b></span></a>
-<div class="links"><a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#preguntas">Preguntas frecuentes</a></div>
+<div class="links"><a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#cotizacion">Cómo cotizar</a><a href="#preguntas">Preguntas</a></div>
 <button>Cotizar servicio <i aria-hidden="true"></i></button>
 </nav>
 </header>
@@ -67,13 +70,35 @@
 <button aria-label="Cotizar Inyectores de gasolina">Cotizar <i aria-hidden="true"></i></button>
 </article>
 </div></section>
+<section id="cotizacion">
+<div class="wrap">
+<small>Solicitud de servicio</small>
+<h2>Cómo pedir una cotización</h2>
+<ol>
+<li><strong>Identifica tu equipo</strong>Ten a la mano la marca, el modelo y el año. Si ya tienes la pieza, anota su número de parte.</li>
+<li><strong>Describe el síntoma</strong>Indica cuándo ocurre la falla. Si desconoces la causa, elige «Diagnóstico general».</li>
+<li><strong>Comparte tu solicitud</strong>Revisa el mensaje y cópialo para enviarlo por tu cuenta. El formulario no lo envía automáticamente.</li>
+</ol>
+<button>Preparar solicitud <i aria-hidden="true"></i></button>
+</div>
+</section>
 <section class="wrap" id="preguntas">
 <h2>Preguntas frecuentes</h2>
 <details><summary>¿Cómo identifico mi inyector?</summary>Busca el código grabado en el cuerpo metálico. Anótalo completo, incluidos los ceros iniciales. Si no lo encuentras, indica el modelo y año del vehículo y el tipo de motor.</details>
 <details><summary>¿Qué información ayuda a diagnosticar la falla?</summary>Cuéntanos si el problema aparece con el motor frío, después de varias horas de trabajo o al subir una pendiente con carga. Si tienes códigos de falla, inclúyelos en la solicitud.</details>
 <details><summary>¿El humo negro siempre indica una falla de inyección?</summary>También puede deberse a una entrada de aire insuficiente. Conviene revisar la admisión y el suministro de combustible antes de decidir qué pieza sustituir.</details>
 </section></main>
-<footer>Laboratorio de Diesel Martínez · Monterrey, N.L.</footer>
+<footer>
+<div class="wrap">
+<div class="foot-columns">
+<div><img src="martinez.jpeg" alt="Laboratorio de Diesel Martínez" width="118"><p>Monterrey, Nuevo León</p></div>
+<div><strong>Laboratorio</strong><a href="#servicios">Servicios</a><a href="#cotizacion">Cómo cotizar</a><a href="#preguntas">Preguntas frecuentes</a></div>
+<div><strong>¿Dudas sobre una falla?</strong><p>Prepara los datos de tu vehículo para solicitar una revisión.</p>
+<button>Cotizar servicio <i aria-hidden="true"></i></button></div>
+</div>
+<div class="foot-end"><span>© Laboratorio de Diesel Martínez</span><a href="#inicio">Volver al inicio ↑</a></div>
+</div>
+</footer>
 <dialog aria-labelledby="titulo">
 <button type="button" aria-label="Cerrar" id="cerrar">×</button>
 <form>
@@ -86,4 +111,5 @@
 <div id="resultado" hidden><h2>Tu solicitud</h2><textarea readonly aria-label="Mensaje"></textarea><p>Copia el mensaje para compartirlo con el laboratorio. No se ha enviado.</p><button id="copiar">Copiar mensaje</button> <button id="editar">Editar</button></div>
 </dialog>
 <script src="app.js"></script>
+</body>
 </html>
