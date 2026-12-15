@@ -1,0 +1,41 @@
+const dialog = document.querySelector('dialog')
+const form = document.querySelector('form')
+const service = form.querySelector('select')
+const result = document.querySelector('#resultado')
+const message = result.querySelector('textarea')
+const copy = document.querySelector('#copiar')
+
+document.querySelectorAll('h3').forEach(title => service.add(new Option(title.textContent)))
+document.querySelectorAll('nav button, main button').forEach(button => {
+  button.onclick = () => {
+    service.selectedIndex = 0
+    const card = button.closest('article')
+    if (card) service.value = card.querySelector('h3').textContent
+    edit()
+    dialog.showModal()
+  }
+})
+function edit() {
+  form.hidden = false
+  result.hidden = true
+  copy.textContent = 'Copiar mensaje'
+}
+document.querySelector('#cerrar').onclick = () => dialog.close()
+document.querySelector('#editar').onclick = edit
+form.onsubmit = event => {
+  event.preventDefault()
+  message.value = 'Hola, Laboratorio de Diesel Martínez. Quisiera cotizar el servicio de ' + service.value +
+    '.\nEquipo: ' + form.querySelector('input').value + '\nFalla: ' + form.querySelector('textarea').value
+  form.hidden = true
+  result.hidden = false
+  copy.focus()
+}
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(message.value)
+    copy.textContent = '¡Copiado!'
+  } catch {
+    message.select()
+    copy.textContent = 'Usa la opción Copiar de tu dispositivo'
+  }
+}
