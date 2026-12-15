@@ -97,3 +97,25 @@ footer a:hover{color:#ffc400}
 .foot-end{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:32px;border-top:1px solid #444;padding-top:18px;font-size:14px}
 @media(max-width:1050px){.links{gap:14px}}
 @media(max-width:800px){#cotizacion ol,.foot-columns{grid-template-columns:1fr;gap:24px}}
+
+.whatsapp{
+  position:fixed;
+  right:max(18px,env(safe-area-inset-right));
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  z-index:5;
+  display:grid;
+  place-items:center;
+  width:58px;
+  height:58px;
+  border:2px solid white;
+  border-radius:50%;
+  background:#128c54;
+  box-shadow:0 4px 16px #0004;
+}
+.whatsapp:hover,.whatsapp:focus-visible{background:#086b42}
+.foot-end{padding-right:72px}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .whatsapp{transition:transform .2s ease-out,background-color .2s}
+  .whatsapp:hover{transform:translateY(-3px)}
+}
