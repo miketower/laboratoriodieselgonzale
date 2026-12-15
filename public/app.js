@@ -41,7 +41,7 @@ copy.onclick = async () => {
 }
 
 if (location.protocol.startsWith('http')) {
-  fetch('api/catalog').then(r => r.ok ? r.json() : {}).then(data => {
+  fetch('api.php?route=catalog').then(r => r.ok ? r.json() : {}).then(data => {
     if (data.hero) document.querySelector('.hero p').textContent = data.hero
   }).catch(() => {}) // La portada también funciona en un servidor estático.
 }

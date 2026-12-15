@@ -1,0 +1,91 @@
+<?php
+declare(strict_types=1);
+
+function query(string $sql,array $params=[]): PDOStatement {
+    global $db;
+    $q=$db->prepare($sql);
+    $q->execute($params);
+    return $q;
+}
+
+function field(array $data,string $key,int $limit,bool $required=true): string {
+    $s=$data[$key]??'';
+    ensure(is_string($s) && (!$required || trim($s)!=='') && preg_match_all('/./us',$s)<=$limit);
+    return trim($s);
+}
+
+function catalog(bool $admin): array {
+    global $mode;
+    $content=query('SELECT hero,shipping FROM dm_content WHERE shop=?',[$mode])->fetch();
+    $products=query('SELECT id,name,description,image,price,stock,active FROM dm_products WHERE shop=?'.
+        ($admin?'':' AND active=1').' ORDER BY id',[$mode])->fetchAll();
+    $result=['demo'=>$mode==='demo','mode'=>$mode,'products'=>$products]+$content;
+    if ($admin) {
+        $result['orders']=query("SELECT id,DATE_FORMAT(created,'%Y-%m-%dT%H:%i:%sZ') AS created,email,items,total,status,delivery,shipping,payment
+            FROM dm_orders WHERE shop=? ORDER BY created DESC",[$mode])->fetchAll();
+    }
+    return $result;
+}
+
+function checkout(array $b): array {
+    global $db,$mode,$cfg;
+    $email=field($b,'email',254);
+    ensure(filter_var($email,FILTER_VALIDATE_EMAIL),'Correo inválido');
+    $d=$b['delivery']??null;
+    $method=$d['method']??'';
+    ensure(in_array($method,['envio','recoger'],true),'Elige la entrega');
+    $address=['method'=>$method,'name'=>field($d,'name',150),'phone'=>field($d,'phone',10)];
+    ensure(preg_match('/^[0-9]{10}$/D',$address['phone']),'Teléfono inválido');
+    $shipping=0;
+    if ($method==='envio') {
+        foreach (['street','district','city','state','zip'] as $k) $address[$k]=field($d,$k,150);
+        ensure(preg_match('/^[0-9]{5}$/D',$address['zip']),'Código postal inválido');
+        $shipping=query('SELECT shipping FROM dm_content WHERE shop=?',[$mode])->fetchColumn();
+    }
+    ensure(is_int($shipping) && ($b['shipping']??null)===$shipping,'Actualiza el costo de envío',409);
+    $items=$b['items']??null;
+    ensure(is_array($items) && count($items)>0 && count($items)<=50);
+    $lines=[];
+    foreach ($items as $item) {
+        $id=$item['id']??null;
+        $qty=$item['qty']??null;
+        ensure(is_int($id) && !isset($lines[$id]) && is_int($qty) && $qty>=1 && $qty<=99);
+        $lines[$id]=$item;
+    }
+    ksort($lines);
+    $total=$shipping;
+    $products=[];
+    $db->beginTransaction();
+    foreach ($lines as $pid=>$line) {
+        $p=query('SELECT id,name,price,stock FROM dm_products WHERE id=? AND shop=? AND active=1 FOR UPDATE',[$pid,$mode])->fetch();
+        ensure($p && $p['price']===($line['price']??null) && $p['stock']>=$line['qty'],'Actualiza el precio o la disponibilidad',409);
+        query('UPDATE dm_products SET stock=stock-? WHERE id=?',[$line['qty'],$pid]);
+        unset($p['stock']);
+        $products[]=$p+['qty'=>$line['qty']];
+        $total+=$line['qty']*$p['price'];
+    }
+    ensure($total<=99999999,'Importe demasiado alto');
+    $id=bin2hex(random_bytes(16));
+    query('INSERT INTO dm_orders(id,shop,created,email,items,total,status,delivery,shipping) VALUES(?,?,UTC_TIMESTAMP(),?,?,?,?,?,?)',
+        [$id,$mode,$email,json_encode($products),$total,$mode==='demo'?'simulado':'pendiente',json_encode($address),$shipping]);
+    $db->commit();
+    if ($mode==='demo') return ['id'=>$id];
+    try {
+        return preference($id,$products,$shipping,$email);
+    } catch (Throwable $e) {
+        releaseOrder($id,false);
+        throw new RequestError('No se pudo iniciar Mercado Pago. Revisa las credenciales y la conexión.',502);
+    }
+}
+
+function releaseOrder(string $id,bool $expired): void {
+    global $db,$mode;
+    $db->beginTransaction();
+    $o=query("SELECT items FROM dm_orders WHERE id=? AND shop=? AND status='pendiente'".
+        ($expired?' AND created < UTC_TIMESTAMP() - INTERVAL 65 MINUTE':'').' FOR UPDATE',[$id,$mode])->fetch();
+    ensure($o,'Espera al vencimiento de la reserva o revisa el estado',409);
+    foreach (json_decode($o['items'],true) as $item)
+        query('UPDATE dm_products SET stock=stock+? WHERE shop=? AND id=?',[$item['qty'],$mode,$item['id']]);
+    query("UPDATE dm_orders SET status='cancelado' WHERE id=?",[$id]);
+    $db->commit();
+}

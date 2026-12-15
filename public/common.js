@@ -13,12 +13,12 @@ export function action(label,fn){
   return btn
 }
 export async function api(path,body,token){
-  const response=await fetch('api/'+path,body?{
-    method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+  const response=await fetch('api.php?route='+encodeURIComponent(path),body?{
+    method:'POST',headers:{'Content-Type':'application/json',...(token?{'X-Admin-Token':token}:{})},
     body:JSON.stringify(body)
   }:{})
   if(!response.headers.get('content-type')?.includes('application/json'))
-    throw Error('La tienda necesita el servidor de Node.js. Ejecuta npm start y abre el puerto 3000.')
+    throw Error('La tienda requiere PHP y MySQL. Revisa la instalación.')
   const data=await response.json()
   if(!response.ok) throw Error(data.error)
   return data

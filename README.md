@@ -1,33 +1,34 @@
 # Laboratorio de Diesel Martínez
 
-Sitio, tienda y panel en español para México. Usa Node.js 24 con SQLite integrado. Desde la raíz del repositorio ejecuta `npm start`. No requiere instalar dependencias. Live Server y GitHub Pages solo sirven archivos estáticos y no ejecutan la tienda.
+Tienda PHP 8.2 y MySQL para https://laboratoriodieselmartinez.com. El código de la carpeta public corresponde a public_html en el ZIP. La instalación parte de un catálogo de demostración. No importa automáticamente datos de la versión anterior en SQLite.
 
-## Prueba local
+## Instalación en cPanel
 
-- Abre http://localhost:3000/ para la portada, http://localhost:3000/tienda.html para comprar y http://localhost:3000/admin.html para administrar.
-- El primer arranque local crea una clave aleatoria en `data/admin.key`. Ábrela localmente y pégala en el panel. No compartas esa clave ni la subas a Git. La sesión del panel se pierde al recargar.
-- El modo demo trae tres ejemplos y envío de $180 MXN. Usa datos ficticios. Simular un pedido descuenta existencias de prueba y guarda el pedido sin cobrar.
-- Edita la descripción de la portada, la tarifa nacional y el catálogo desde el panel. Los precios son finales en MXN. Una tarifa vacía desactiva el envío y cero ofrece envío gratuito. La recolección siempre está disponible sin cargo. Las imágenes se indican mediante enlaces HTTPS públicos de confianza. Oculta un producto desmarcando su visibilidad.
-- En pedidos puedes registrar la paquetería y guía manualmente y confirmar entregas. El panel no compra guías ni manda mensajes automáticos al comprador.
-- Ejecuta `npm test` para verificar las transacciones e integración con respuestas simuladas de Mercado Pago.
+1. Respalda archivos y bases del sitio actual. En Dominios confirma la raíz de laboratoriodieselmartinez.com. Verifica AutoSSL, HTTPS y la redirección de HTTP a HTTPS. Selecciona PHP 8.2 o superior para este dominio y activa PDO, pdo_mysql, session y curl. Se probó con PHP 8.2.32 y MariaDB 10.11. Para producción usa una versión mantenida por tu proveedor.
+2. En el asistente de bases de datos MySQL crea una base vacía y un usuario exclusivo. Asígnale permisos sobre la base. Para uso normal bastan SELECT, INSERT y UPDATE. La importación inicial también requiere CREATE. Guarda los nombres completos con el prefijo de la cuenta y la contraseña fuera de Git.
+3. Abre phpMyAdmin, selecciona la base e importa database/instalacion.sql en UTF-8. Se crearán dm_products, dm_content y dm_orders con el motor InnoDB. No ejecutes las pruebas automatizadas contra esta base.
+4. Extrae el ZIP en una carpeta temporal privada de tu cuenta, fuera de public_html. Activa Mostrar archivos ocultos. Copia martinez junto a public_html, por ejemplo /home/USUARIO/martinez. Copia el contenido de public_html a la raíz del dominio. Conserva las reglas de PHP y SSL que cPanel haya puesto en .htaccess e integra las reglas del paquete. Si el proveedor prohíbe Options, omite la línea Options -Indexes y desactiva los índices desde cPanel. Si la raíz del dominio es otra, ajusta $private en api.php a la ruta absoluta privada. Mantén SQL, README y configuración fuera del directorio público.
+5. Antes de crear config.php, genera una contraseña aleatoria para el panel. En la terminal de cPanel ejecuta `php ~/martinez/generar-clave.php`. Sin terminal puedes copiar temporalmente generar-clave.php a la raíz web, abrir https://laboratoriodieselmartinez.com/generar-clave.php una vez y retirar esa copia al terminar. Guarda la contraseña en un gestor y conserva el hash de la misma ejecución. El generador no registra cuentas ni guarda datos.
+6. Copia martinez/config.example.php a martinez/config.php en la carpeta privada. Edita dsn, user y password para MySQL. Sustituye CUENTA_tienda en dsn por el nombre completo de la base. Confirma el servidor MySQL con tu proveedor. En admins coloca el hash entre comillas simples junto a admin. Para añadir otro administrador usa otro nombre y otro hash. Todos los administradores tienen los mismos permisos. Usa permisos 600 para config.php si PHP corre como dueño de la cuenta. Nunca compartas el archivo. Mantén mode en demo para las primeras pruebas.
+7. Abre /tienda.html y /admin.html con HTTPS. Entra con admin y la contraseña generada. Prueba el buscador y realiza pedidos ficticios con recolección y con envío. Verifica cantidades, registro de guía y entrega. Comprueba que /martinez/config.php no sea accesible. El panel cierra sesiones tras 30 minutos de inactividad. Protege los accesos y el checkout con límites de solicitudes del alojamiento.
+8. El modo demo muestra tres artículos y envío nacional de ejemplo de $180 MXN. Cada modo tiene inventario, pedidos y contenido separados. En el panel define la descripción de portada, productos, imágenes HTTPS, precios finales y existencias. Una tarifa nacional vacía desactiva el envío, cero ofrece envío gratuito. La recolección permanece disponible. La guía de paquetería se registra manualmente.
 
 ## Mercado Pago Checkout Pro
 
-Despliega un proceso de Node.js con disco persistente, HTTPS y acceso saliente a api.mercadopago.com. Publica la raíz del servicio sin prefijo de ruta. Configura estas variables en el servidor. Las claves solo van en el gestor de secretos del alojamiento.
+Configura en privado mp_token y mp_secret con el Access Token y la firma secreta de Webhooks de la aplicación. Cambia mode a sandbox, registra productos de prueba y configura el evento de pagos en la URL siguiente.
 
-| Variable | Uso |
-| --- | --- |
-| MP_MODE | demo por defecto, sandbox para pruebas y live para cobros |
-| MP_ACCESS_TOKEN | Access Token de la cuenta vendedora para el modo elegido |
-| MP_WEBHOOK_SECRET | Firma secreta de Webhooks de la aplicación |
-| ADMIN_TOKEN | Clave aleatoria privada de al menos 32 caracteres |
-| PUBLIC_URL | Origen HTTPS público sin barra final |
-| DATA_DIR | Directorio persistente privado, por defecto data |
-| HOST y PORT | Por defecto 127.0.0.1 y 3000. Configura HOST según el alojamiento |
-| NODE_ENV | production exige MP_MODE=live. Usa un entorno de pruebas independiente para sandbox |
+`https://laboratoriodieselmartinez.com/api.php?route=webhook`
 
-En Mercado Pago configura notificaciones de pagos en `https://TU-DOMINIO/api/webhook`. Valida con una cuenta de prueba en sandbox que el retorno, la firma y la consulta del pago funcionan. Las bases demo, sandbox y live son independientes. Carga productos, existencias y tarifa para cada entorno. La tienda no captura datos de tarjeta. Solo una confirmación firmada con un pago aprobado del importe esperado en MXN cambia el pedido a pagado.
+El hospedaje necesita conexiones HTTPS salientes a api.mercadopago.com y debe permitir las notificaciones con los encabezados x-request-id y x-signature. Prueba con cuentas de prueba del proveedor. Comprueba la llegada de la notificación, el importe y el estado pagado en el panel. El regreso del navegador por sí solo no confirma el pago. La preferencia vence en una hora. Para reservas abandonadas espera 65 minutos y comprueba en Mercado Pago que no existe un pago aprobado o en proceso antes de liberarlas. Concilia manualmente contracargos, devoluciones, pagos tardíos y pedidos en estado revisar.
 
-Cada pedido reserva stock. La preferencia dura una hora. Si se abandona el pago, verifica la referencia completa en Mercado Pago antes de liberar la reserva vencida desde el panel. Espera si existe un pago en proceso. Revisa manualmente reembolsos, contracargos y pagos tardíos. El estado revisar requiere conciliación. El panel no inicia devoluciones.
+## Correo y salida a producción
 
-Antes de vender confirma datos del laboratorio, servicios, productos, precios, inventario, tarifas, dirección de recolección y canal de contacto. Publica condiciones de venta, política de devoluciones y aviso de privacidad. Configura límites de peticiones en el proxy, copias de seguridad y acceso restringido al directorio de datos, que contiene datos personales. No sirvas la raíz del repositorio como directorio público.
+Opcionalmente configura smtp_host, smtp_user (correo completo) y smtp_password de la cuenta de correo. Usa el nombre del servidor que indique cPanel para SSL/TLS en puerto 465. PHP cURL debe admitir SMTPS. En live se intenta enviar una confirmación al cliente tras pago, envío y entrega. Un fallo queda en el registro de PHP sin reintentos automáticos. Verifica el correo, SPF y DKIM con tu proveedor.
+
+Antes de activar live configura credenciales de producción, firma de producción, productos y tarifas reales. Restringe el acceso público durante la puesta a punto. Confirma contacto, WhatsApp, servicios, dirección de recolección, políticas de entrega y devolución, aviso de privacidad y respaldos. El WhatsApp actual permite elegir destinatario. Verifica una compra controlada, la conciliación y el correo antes de abrir ventas.
+
+## Desarrollo en VS Code
+
+Usa PHP con pdo_mysql y MySQL local. Importa el SQL, genera el hash y crea martinez/config.php con tu base local y url http://127.0.0.1:3000. Desde la raíz ejecuta `php -S 127.0.0.1:3000 -t public`. El servidor de PHP sustituye al anterior npm start. La versión Node.js y SQLite permanece en el historial de Git en b89b1c2.
+
+Para pruebas automatizadas importa el SQL en una base nueva de prueba terminada en _test. Define TEST_DSN, TEST_USER y TEST_PASSWORD en el entorno local y ejecuta `php tests/tienda.php`. Las pruebas modifican la base y simulan Mercado Pago. Usa una base nueva en cada ejecución.

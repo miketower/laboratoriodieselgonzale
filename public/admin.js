@@ -63,12 +63,19 @@ async function request(route='',body={},message=''){
     }
   }catch(e){$('#notice').textContent=e.message}
 }
-login.onsubmit=e=>{
+login.onsubmit=async e=>{
   e.preventDefault()
-  token=$('#login input').value.trim()
-  request()
+  try{
+    const result=await api('admin/login',{
+      user:login.elements.user.value.trim(),password:$('#login input[type=password]').value
+    })
+    token=result.token
+    await request()
+  }catch(error){$('#notice').textContent=error.message}
 }
-$('#logout').onclick=()=>location.reload()
+$('#logout').onclick=async()=>{
+  try{await api('admin/logout',{},token)}finally{location.reload()}
+}
 $('#reload').onclick=()=>request('/orders')
 content.onsubmit=e=>{
   e.preventDefault()

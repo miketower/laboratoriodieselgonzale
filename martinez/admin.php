@@ -1,0 +1,78 @@
+<?php
+declare(strict_types=1);
+
+function admin(string $route,array $b): array {
+    global $cfg,$mode;
+    session_name('dm_admin');
+    $started=session_start(['use_strict_mode'=>1,'cookie_httponly'=>true,'cookie_samesite'=>'Strict',
+        'cookie_secure'=>str_starts_with($cfg['url'],'https://')]);
+    ensure($started,'No se pudo iniciar la sesión de PHP',503);
+    if ($route==='admin/login') {
+        $user=field($b,'user',80);
+        $hash=$cfg['admins'][$user]??'';
+        $password=$b['password']??'';
+        ensure(is_string($password)&&strlen($password)<=72 && $hash && password_verify($password,$hash),'Acceso denegado',401);
+        session_regenerate_id(true);
+        $_SESSION=['user'=>$user,'hash'=>$hash,'mode'=>$mode,'last'=>time(),'token'=>bin2hex(random_bytes(32))];
+        return ['token'=>$_SESSION['token']];
+    }
+    ensure(isset($_SESSION['token']) && hash_equals($_SESSION['token'],$_SERVER['HTTP_X_ADMIN_TOKEN']??'')
+        && $_SESSION['mode']===$mode && $_SESSION['last']>time()-1800
+        && ($_SESSION['hash']===($cfg['admins'][$_SESSION['user']]??null)),'Inicia sesión de nuevo',401);
+    $_SESSION['last']=time();
+    if ($route==='admin/logout') {
+        $_SESSION=[];
+        session_destroy();
+        return ['ok'=>true];
+    }
+    session_write_close();
+    switch ($route) {
+        case 'admin':
+        case 'admin/orders':
+            break;
+        case 'admin/product':
+            $image=field($b,'image',1000,false);
+            ensure(!$image || (filter_var($image,FILTER_VALIDATE_URL)&&str_starts_with($image,'https://')),'Imagen HTTPS inválida');
+            $price=$b['price']??null;
+            $stock=$b['stock']??null;
+            ensure(is_int($price)&&$price>=1000&&$price<=99999999&&is_int($stock)&&$stock>=0&&$stock<=100000);
+            $args=[field($b,'name',100),field($b,'description',500,false),$image,$price,$stock,(int)!empty($b['active']),$mode];
+            if (isset($b['id'])) {
+                ensure(is_int($b['id'])&&is_int($b['previousStock']??null));
+                $args[]=$b['id'];
+                $args[]=$b['previousStock'];
+                $q=query('UPDATE dm_products SET name=?,description=?,image=?,price=?,stock=?,active=? WHERE shop=? AND id=? AND stock=?',$args);
+                ensure($q->rowCount()===1,'Recarga el panel. Cambió el inventario.',409);
+            } else query('INSERT INTO dm_products(name,description,image,price,stock,active,shop) VALUES(?,?,?,?,?,?,?)',$args);
+            break;
+        case 'admin/content':
+            $fee=$b['shipping']??null;
+            ensure($fee===null||(is_int($fee)&&$fee>=0&&$fee<=9999900));
+            query('UPDATE dm_content SET hero=?,shipping=? WHERE shop=?',[field($b,'hero',350,false),$fee,$mode]);
+            break;
+        case 'admin/release':
+            releaseOrder(field($b,'id',32),true);
+            break;
+        case 'admin/ship':
+        case 'admin/deliver':
+            $id=field($b,'id',32);
+            $order=query('SELECT status,delivery FROM dm_orders WHERE id=? AND shop=?',[$id,$mode])->fetch();
+            ensure($order,'Pedido desconocido',404);
+            $delivery=json_decode($order['delivery'],true);
+            $ready=in_array($order['status'],['pagado','simulado'],true);
+            if ($route==='admin/ship') {
+                ensure($ready && $delivery['method']==='envio');
+                $delivery['tracking']=field($b,'tracking',160);
+                $status='enviado';
+            } else {
+                ensure($order['status']==='enviado'||($ready&&$delivery['method']==='recoger'));
+                $status='entregado';
+            }
+            ensure(query('UPDATE dm_orders SET status=?,delivery=? WHERE id=? AND status=?',
+                [$status,json_encode($delivery),$id,$order['status']])->rowCount()===1,'El pedido cambió',409);
+            if ($mode==='live') notifyCustomer($id);
+            break;
+        default: throw new RequestError('Ruta desconocida',404);
+    }
+    return catalog(true);
+}
