@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda | Laboratorio de Diesel Martínez</title>
+<link rel="icon" href="inyector.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<header><nav>
+<a class="brand" href="index.html"><img src="martinez.jpeg" alt=""><span>Laboratorio de Diesel <b>Martínez</b></span></a>
+<a href="#carrito" class="store-link" id="count">Carrito (0)</a>
+</nav></header>
+<main class="wrap">
+<div id="mode" hidden>Demostración · Productos y precios de ejemplo. No se realiza ningún cobro.</div>
+<p role="status" id="notice"></p>
+<small>Refacciones · Monterrey</small>
+<h1>Tienda en línea</h1>
+<div class="layout">
+<section aria-label="Productos">
+<input type="search" id="search" aria-label="Buscar productos" placeholder="Buscar refacciones…">
+<div id="products"></div>
+</section>
+<aside id="carrito">
+<h2>Tu carrito</h2>
+<div id="items"></div>
+<label>Entrega<select id="method"><option value="recoger">Recoger en el laboratorio · Monterrey</option><option value="envio">Envío nacional · México</option></select></label>
+<div class="row">Envío <span id="fee"></span></div>
+<div class="row"><strong>Total en MXN</strong><strong id="total"></strong></div>
+
+<form id="checkout">
+<label>Nombre completo<input name="name" autocomplete="name" required maxlength="150"></label>
+<label>Teléfono (10 dígitos)<input type="tel" inputmode="numeric" pattern="[0-9]{10}" name="phone" required autocomplete="tel-national"></label>
+<fieldset hidden disabled id="address">
+<legend>Dirección en México</legend>
+<label>Calle, número e interior<input name="street" autocomplete="street-address" required maxlength="150"></label>
+<label>Colonia<input name="district" required maxlength="150"></label>
+<label>Municipio<input name="city" required maxlength="150"></label>
+<label>Estado<input name="state" required maxlength="150"></label>
+<label>Código postal<input inputmode="numeric" pattern="[0-9]{5}" name="zip" autocomplete="postal-code" required></label>
+</fieldset>
+<label>Correo electrónico<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+<button disabled>Continuar al pago</button>
+<p role="alert" id="error"></p>
+</form>
+</aside>
+</div>
+</main>
+<footer><div class="wrap"><a href="index.html">← Volver al laboratorio</a></div></footer>
+<script type="module" src="shop.js"></script>
+</body></html>

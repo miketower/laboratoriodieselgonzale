@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administración | Diesel Martínez</title>
+<link rel="icon" href="inyector.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><img src="martinez.jpeg" alt=""><span>Laboratorio de Diesel <b>Martínez</b></span></a><a href="tienda.html">Ver tienda</a></nav></header>
+<main class="wrap">
+<small>Administración</small>
+<h1>Panel de tienda</h1>
+<form id="login"><label>Clave de administración<input type="password" autocomplete="current-password" required></label><button>Entrar</button></form>
+<p role="status" id="notice"></p>
+<div id="panel" hidden>
+<div id="mode" hidden>Demostración · Inventario y ventas de prueba</div>
+<div class="row"><a href="#orders">Ver pedidos ↓</a><button id="logout">Cerrar sesión</button></div>
+<section class="box">
+<h2>Portada y envío</h2>
+<form id="content"><label>Descripción principal del laboratorio<textarea maxlength="350" placeholder="Deja el campo vacío para restaurar el texto original"></textarea></label><label>Tarifa nacional en MXN (vacío desactiva envíos, 0 ofrece envío gratis)<input type="number" min="0" max="99999" step=".01" id="fee"></label><button>Guardar cambios</button></form>
+</section>
+<div class="layout">
+<section class="box"><h2>Inventario</h2><div id="list"></div></section>
+<aside id="editor"><h2>Nuevo producto</h2>
+<form id="product">
+<label>Nombre<input name="title" maxlength="100" required></label>
+<label>Descripción<textarea name="description" maxlength="500"></textarea></label>
+<label>Imagen (URL HTTPS)<input type="url" name="image" pattern="https://.+" maxlength="1000"></label>
+<label>Precio final en MXN<input name="price" type="number" step=".01" min="10" max="999999.99" required></label>
+<label>Unidades disponibles<input name="stock" type="number" min="0" max="100000" required></label>
+<label><input name="active" type="checkbox" checked> Visible en tienda</label>
+<div class="row"><button>Guardar</button><button type="reset">Nuevo</button></div>
+</form></aside>
+</div>
+<section class="box"><h2>Pedidos recientes</h2><button id="reload">Actualizar pedidos</button><div id="orders"></div></section>
+</div>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>

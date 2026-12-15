@@ -119,3 +119,6 @@ footer a:hover{color:#ffc400}
   .whatsapp{transition:transform .2s ease-out,background-color .2s}
   .whatsapp:hover{transform:translateY(-3px)}
 }
+.store-link{font-weight:bold;border-bottom:3px solid #ffc400;padding:8px 0}
+@media(max-width:1130px){.links{display:none}}
+@media(max-width:470px){nav button{display:none}.store-link{background:#ffc400;padding:12px 18px;border-radius:5px}}
