@@ -4,7 +4,8 @@ body{margin:0;font:16px Arial,sans-serif;color:#151515;background:#f6f6f5}
 footer{background:#101010;color:white}
 nav,.wrap{width:min(86%,1240px);margin:auto}
 nav,.brand,.links,.actions,button,.actions a,small{display:flex;align-items:center}
-nav{justify-content:space-between;height:106px}
+html{--nav-height:106px;scroll-padding-top:calc(var(--nav-height) + 12px)}
+nav{justify-content:space-between;height:var(--nav-height)}
 a{color:inherit;text-decoration:none}
 .brand{gap:10px;font:bold 11px Arial;letter-spacing:1.2px}
 .brand b{display:block;font:34px/.98 Barlow;letter-spacing:1.6px}
@@ -49,7 +50,8 @@ textarea{height:110px}
 .links{display:none}.grid{grid-template-columns:1fr}.hero p{max-width:55%}
 }
 @media(max-width:650px){
-nav{height:74px;width:92%}.brand{font-size:8px;gap:5px}.brand b{font-size:24px}.brand img{width:60px}
+html{--nav-height:74px}
+nav{width:92%}.brand{font-size:8px;gap:5px}.brand b{font-size:24px}.brand img{width:60px}
 button,.actions a{font-size:13px;padding:13px 11px;gap:6px}
 .hero{background:linear-gradient(0deg,#080808 40%,transparent 87%),url(inyector.png) 78% top/auto 355px no-repeat,#080808}
 .hero .wrap{padding:235px 0 48px}
@@ -57,7 +59,7 @@ button,.actions a{font-size:13px;padding:13px 11px;gap:6px}
 h1{font-size:11.5vw;margin:18px 0}
 small{font-size:11px}.actions{gap:9px;flex-wrap:wrap}section.wrap{padding:42px 0}
 }
-header{background:white;border-bottom:4px solid #ffc400}
+header{position:sticky;top:0;z-index:10;background:white;border-bottom:4px solid #ffc400}
 .brand{text-transform:uppercase;letter-spacing:.6px}
 .brand img{width:100px}
 .brand b{font-size:39px;letter-spacing:2px}
