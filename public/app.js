@@ -1,4 +1,4 @@
-import {$,node,productLink,money} from './common.js'
+import {$,node,productLink,money,readCart} from './common.js'
 const dialog = document.querySelector('dialog')
 const form = document.querySelector('form')
 const service = form.querySelector('select')
@@ -49,7 +49,22 @@ if (location.protocol.startsWith('http')) {
       link.title = 'Contactar al vendedor por WhatsApp'
       link.setAttribute('aria-label',link.title)
     }
-    if (data.products?.length) showShelf(data)
+    if (data.products?.length) {
+      showShelf(data)
+      const key='cart-'+data.mode
+      const link=$('#home-cart')
+      function syncCart(){
+        const cart=readCart(data.products,key)
+        const count=Object.values(cart).reduce((total,qty)=>total+qty,0)
+        link.hidden=count===0
+        link.textContent='Carrito ('+count+')'
+      }
+      syncCart()
+      window.addEventListener('pageshow',syncCart)
+      window.addEventListener('storage',event=>{
+        if(event.key===key||event.key===null)syncCart()
+      })
+    }
     if (data.hero) document.querySelector('.hero p').textContent = data.hero
   }).catch(() => {}) // La portada también funciona en un servidor estático.
 }

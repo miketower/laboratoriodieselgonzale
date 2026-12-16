@@ -157,3 +157,18 @@ footer a:hover{color:#ffc400}
   .shelf-controls button{width:38px;height:38px}
   .store-link{padding:10px;gap:5px;font-size:14px}
 }
+
+.store-link[href="tienda.html"]::before{background-image:url(tienda.svg)}
+.shop-actions{display:flex;align-items:center;gap:18px}
+#home-cart[hidden]{display:none}
+#home-cart{background:#ffc400;border-radius:5px;padding:10px 14px;border:0}
+#home-cart:hover{background:#ffd64b}
+@media(max-width:1280px){nav:has(#home-cart:not([hidden])) .links{display:none}}
+@media(max-width:800px){nav:has(#home-cart:not([hidden])) button{display:none}}
+@media(max-width:550px){
+  .shop-actions{gap:6px}
+  .shop-actions:has(#home-cart:not([hidden])) .store-link{
+    flex-direction:column;gap:3px;padding:6px;font-size:12px;border:0;border-radius:5px
+  }
+  .shop-actions:has(#home-cart:not([hidden])) [href="tienda.html"]{background:#f2f2f2}
+}
