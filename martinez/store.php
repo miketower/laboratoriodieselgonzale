@@ -19,9 +19,9 @@ function catalog(bool $admin): array {
     $content=query('SELECT hero,shipping FROM dm_content WHERE shop=?',[$mode])->fetch();
     $products=query('SELECT id,name,description,image,price,stock,active FROM dm_products WHERE shop=?'.
         ($admin?'':' AND active=1').' ORDER BY id',[$mode])->fetchAll();
-    $result=['demo'=>$mode==='demo','mode'=>$mode,'products'=>$products]+$content;
+    $result=['demo'=>$mode==='demo','mode'=>$mode,'products'=>$products,'seller'=>sellerContact()]+$content;
     if ($admin) {
-        $result['orders']=query("SELECT id,DATE_FORMAT(created,'%Y-%m-%dT%H:%i:%sZ') AS created,email,items,total,status,delivery,shipping,payment
+        $result['orders']=query("SELECT id,DATE_FORMAT(created,'%Y-%m-%dT%H:%i:%sZ') AS created,email,items,total,status,delivery,shipping
             FROM dm_orders WHERE shop=? ORDER BY created DESC",[$mode])->fetchAll();
     }
     return $result;
@@ -29,6 +29,8 @@ function catalog(bool $admin): array {
 
 function checkout(array $b): array {
     global $db,$mode,$cfg;
+    ensure(($b['contacted']??false)===true,'Confirma que ya hablaste con el vendedor.');
+    if ($mode==='live') checkTransferConfig();
     $email=field($b,'email',254);
     ensure(filter_var($email,FILTER_VALIDATE_EMAIL),'Correo inválido');
     $d=$b['delivery']??null;
@@ -67,23 +69,22 @@ function checkout(array $b): array {
     ensure($total<=99999999,'Importe demasiado alto');
     $id=bin2hex(random_bytes(16));
     query('INSERT INTO dm_orders(id,shop,created,email,items,total,status,delivery,shipping) VALUES(?,?,UTC_TIMESTAMP(),?,?,?,?,?,?)',
-        [$id,$mode,$email,json_encode($products),$total,$mode==='demo'?'simulado':'pendiente',json_encode($address),$shipping]);
+        [$id,$mode,$email,json_encode($products),$total,'pendiente',json_encode($address),$shipping]);
     $db->commit();
-    if ($mode==='demo') return ['id'=>$id];
-    try {
-        return preference($id,$products,$shipping,$email);
-    } catch (Throwable $e) {
-        releaseOrder($id,false);
-        throw new RequestError('No se pudo iniciar Mercado Pago. Revisa las credenciales y la conexión.',502);
+    $result=['number'=>orderNumber($id),'sent'=>false];
+    if ($mode==='demo') {
+        $result['preview']=messageFor(query('SELECT * FROM dm_orders WHERE id=?',[$id])->fetch());
+    } else {
+        $result['sent']=notifyCustomer($id);
     }
+    return $result;
 }
 
-function releaseOrder(string $id,bool $expired): void {
+function releaseOrder(string $id): void {
     global $db,$mode;
     $db->beginTransaction();
-    $o=query("SELECT items FROM dm_orders WHERE id=? AND shop=? AND status='pendiente'".
-        ($expired?' AND created < UTC_TIMESTAMP() - INTERVAL 65 MINUTE':'').' FOR UPDATE',[$id,$mode])->fetch();
-    ensure($o,'Espera al vencimiento de la reserva o revisa el estado',409);
+    $o=query("SELECT items FROM dm_orders WHERE id=? AND shop=? AND status='pendiente' FOR UPDATE",[$id,$mode])->fetch();
+    ensure($o,'El pedido ya no está pendiente',409);
     foreach (json_decode($o['items'],true) as $item)
         query('UPDATE dm_products SET stock=stock+? WHERE shop=? AND id=?',[$item['qty'],$mode,$item['id']]);
     query("UPDATE dm_orders SET status='cancelado' WHERE id=?",[$id]);

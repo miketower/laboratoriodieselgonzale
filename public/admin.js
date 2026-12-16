@@ -8,10 +8,6 @@ async function request(route='',body={},message=''){
     login.reset()
     $('#panel').hidden=false
     $('#mode').hidden=!data.demo
-    if(data.mode==='sandbox'){
-      $('#mode').hidden=false
-      $('#mode').textContent='Mercado Pago · Pruebas'
-    }
     if(!route||route==='/content'){
       $('#content textarea').value=data.hero
       $('#fee').value=data.shipping===null?'':data.shipping/100
@@ -39,17 +35,25 @@ async function request(route='',body={},message=''){
     orders.replaceChildren()
     if(!data.orders.length)orders.textContent='Aún no hay pedidos.'
     for(const o of data.orders){
+      const number='DM-'+o.id.slice(0,12).toUpperCase()
       const line=node('div','','line')
-      line.append(node('strong',o.id.slice(0,8)+' · '+o.status+' · '+money(o.total)),
+      line.append(node('strong',number+' · '+o.status+' · '+money(o.total)),
         node('p',new Date(o.created).toLocaleString('es-MX')+' · '+o.email),
         node('div',JSON.parse(o.items).map(i=>i.qty+' × '+i.name).join(', ')))
       const d=JSON.parse(o.delivery)
       const destination=d.method==='envio'?'Envío '+money(o.shipping)+' · '+[d.street,d.district,d.city,d.state,d.zip].join(', '):'Recoger en laboratorio'
       line.append(node('p',d.name+' · '+d.phone+' · '+destination),node('code',o.id))
-      if(o.payment)line.append(node('p','Pago MP '+o.payment))
-      if(o.status==='pendiente')line.append(action('Liberar reserva vencida',()=>{
-        if(confirm('Verifica en Mercado Pago que no hay pagos aprobados o en proceso para esta referencia. ¿Cancelar la reserva y devolver las unidades?'))request('/release',{id:o.id},'Reserva liberada')
-      }))
+      if(o.status==='pendiente'){
+        const controls=node('div','','row')
+        controls.append(action('Confirmar transferencia',()=>{
+          if(confirm('¿Ya verificaste el abono de '+money(o.total)+' en tu cuenta para '+number+'? El comprobante por sí solo no confirma el pago.'))request('/confirm',{id:o.id},'Transferencia confirmada')
+        }))
+        if(!data.demo)controls.append(action('Reenviar instrucciones',()=>request('/resend',{id:o.id},'Correo enviado')))
+        controls.append(action('Cancelar pedido',()=>{
+          if(confirm('¿Cancelar '+number+' y devolver las unidades al inventario? Comprueba antes que no haya un abono.'))request('/release',{id:o.id},'Pedido cancelado')
+        }))
+        line.append(controls)
+      }
       if(d.tracking)line.append(node('p','Guía: '+d.tracking))
       const ready=['pagado','simulado'].includes(o.status)
       if(ready && d.method==='envio')line.append(action('Registrar envío',()=>{
@@ -57,7 +61,7 @@ async function request(route='',body={},message=''){
         if(tracking)request('/ship',{id:o.id,tracking},'Envío registrado')
       }))
       if(o.status==='enviado'||(ready&&d.method==='recoger'))line.append(action('Marcar entregado',()=>{
-        if(confirm('¿Confirmas la entrega del pedido '+o.id.slice(0,8)+'?'))request('/deliver',{id:o.id},'Entrega registrada')
+        if(confirm('¿Confirmas la entrega del pedido '+number+'?'))request('/deliver',{id:o.id},'Entrega registrada')
       }))
       orders.append(line)
     }

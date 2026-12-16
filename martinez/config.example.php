@@ -5,13 +5,18 @@ return [
     'user' => 'CUENTA_usuario',
     'password' => '',
     'url' => 'https://laboratoriodieselmartinez.com',
-    'mode' => 'demo', // demo, sandbox o live
+    'mode' => 'demo', // demo o live
     'admins' => [
         'admin' => '', // hash generado con password_hash, nunca la contraseña
     ],
-    'mp_token' => '',
-    'mp_secret' => '',
-    // Opcional. Envío de confirmaciones por SMTPS en puerto 465.
+    // WhatsApp en formato internacional, solo dígitos. Para México, 52 + 10 dígitos.
+    'seller_name' => 'Laboratorio Diesel Martínez',
+    'seller_email' => '',
+    'whatsapp' => '',
+    'bank' => '',
+    'beneficiary' => '',
+    'clabe' => '',
+    // En live se requieren credenciales de correo SMTPS en el puerto 465.
     'smtp_host' => '',
     'smtp_user' => '',
     'smtp_password' => '',

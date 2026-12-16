@@ -25,14 +25,12 @@ CREATE TABLE IF NOT EXISTS dm_orders (
  items TEXT NOT NULL,
  total INT UNSIGNED NOT NULL,
  status VARCHAR(20) NOT NULL,
- preference VARCHAR(150) NULL,
  delivery TEXT NOT NULL,
  shipping INT UNSIGNED NOT NULL,
- payment VARCHAR(64) UNIQUE,
  INDEX (shop,created)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT IGNORE INTO dm_content (shop,hero,shipping) VALUES ('demo','',18000),('sandbox','',NULL),('live','',NULL);
+INSERT IGNORE INTO dm_content (shop,hero,shipping) VALUES ('demo','',18000),('live','',NULL);
 INSERT IGNORE INTO dm_products (id,shop,name,description,image,price,stock,active) VALUES
 (1,'demo','Inyector Common Rail','Verifica el código de tu inyector antes de comprar.','',325000,4,1),
 (2,'demo','Kit de sellos','Juego de sellos para mantenimiento.','',45000,12,1),

@@ -24,7 +24,7 @@ document.querySelector('#cerrar').onclick = () => dialog.close()
 document.querySelector('#editar').onclick = edit
 form.onsubmit = event => {
   event.preventDefault()
-  message.value = 'Hola, Laboratorio de Diesel Martínez. Quisiera cotizar el servicio de ' + service.value +
+  message.value = 'Hola, Laboratorio Diesel Martínez. Quisiera cotizar el servicio de ' + service.value +
     '.\nEquipo: ' + form.querySelector('input').value + '\nFalla: ' + form.querySelector('textarea').value
   form.hidden = true
   result.hidden = false
@@ -42,6 +42,12 @@ copy.onclick = async () => {
 
 if (location.protocol.startsWith('http')) {
   fetch('api.php?route=catalog').then(r => r.ok ? r.json() : {}).then(data => {
+    if (data.seller?.phone) {
+      const link = document.querySelector('.whatsapp')
+      link.href = 'https://wa.me/' + data.seller.phone + link.search
+      link.title = 'Contactar al vendedor por WhatsApp'
+      link.setAttribute('aria-label',link.title)
+    }
     if (data.hero) document.querySelector('.hero p').textContent = data.hero
   }).catch(() => {}) // La portada también funciona en un servidor estático.
 }

@@ -58,7 +58,7 @@ function render(){
   $('#fee').textContent=money(count?shipping():0)
   $('#total').textContent=money(total+(count?shipping():0))
   pay.disabled=busy||!count
-  pay.textContent=busy?'Procesando…':demo?'Simular pedido':'Pagar con Mercado Pago'
+  pay.textContent=busy?'Procesando…':demo?'Probar pedido':'Solicitar instrucciones'
   localStorage.setItem(key,JSON.stringify(cart))
 }
 async function load(){
@@ -69,10 +69,12 @@ async function load(){
   fee=data.shipping
   method.options[1].disabled=fee===null
   if(fee===null)method.value='recoger'
-  if(data.mode==='sandbox'){
-    $('#mode').hidden=false
-    $('#mode').textContent='Mercado Pago · Entorno de prueba'
-  }
+  seller=data.seller
+  const contact=$('#seller')
+  contact.replaceChildren(node('strong',seller.name))
+  if(seller.phone)contact.append(chat('Consultar por WhatsApp','Quiero confirmar mi pedido antes de comprar.'))
+  if(seller.email)contact.append(node('p',seller.email))
+  if(demo)contact.append(node('p','Prueba local. Puedes marcar la confirmación para ver un ejemplo del correo.'))
   $('#mode').hidden=!demo
   const saved=JSON.parse(localStorage.getItem(key)||'{}')
   cart={}
@@ -92,43 +94,35 @@ form.onsubmit=async event=>{
     const items=products.filter(p=>cart[p.id]).map(p=>({id:p.id,qty:cart[p.id],price:p.price}))
     const {email,...delivery}=Object.fromEntries(new FormData(form))
     delivery.method=method.value
-    const result=await api('checkout',{email:email.trim(),items,delivery,shipping:shipping()})
-    if(result.url){location.assign(result.url);return}
+    const result=await api('checkout',{email:email.trim(),items,delivery,shipping:shipping(),contacted:$('#contacted').checked})
+    const receipt=$('#receipt')
+    receipt.hidden=false
+    receipt.replaceChildren(node('small','Pendiente de pago'),node('h2','Pedido '+result.number))
+    if(demo){
+      receipt.append(node('p','Vista previa del correo. No se envió ningún mensaje.'),node('pre',result.preview))
+    }else{
+      receipt.append(node('p',result.sent?'Revisa tu correo y la carpeta de spam. Antes de transferir, confirma los datos con el vendedor.':'El pedido quedó guardado, pero falló el envío del correo. Pide el reenvío al vendedor. No repitas el pedido.'))
+      receipt.append(node('p',seller.name+' · '+seller.email+' · +'+seller.phone))
+      receipt.append(chat(result.sent?'Enviar comprobante por WhatsApp':'Pedir reenvío por WhatsApp',
+        (result.sent?'Quiero enviar el comprobante del pedido ':'Necesito las instrucciones del pedido ')+result.number))
+      if(result.sent)receipt.append(node('p','Adjunta el comprobante en el chat antes de enviar.'))
+    }
+    cart={}
     localStorage.removeItem(key)
     form.reset()
-    $('#notice').textContent='Pedido de prueba '+result.id.slice(0,8)+' registrado. No se realizó ningún cobro.'
-    scrollTo(0,0)
+    receipt.focus()
+    receipt.scrollIntoView()
     await load()
   }catch(e){$('#error').textContent=e.message}
   busy=false
   render()
 }
-async function start(){
-  await load()
-  const params=new URLSearchParams(location.search)
-  if(params.has('fallo')){
-    $('#notice').textContent='Mercado Pago no confirmó el pago. Verifica su estado antes de volver a comprar.'
-    return
-  }
-  const id=params.get('pedido')
-  if(!/^[a-f0-9]{32}$/.test(id))return
-  busy=true; render()
-  for(let i=0;i<10;i++){
-    const order=await api('order/'+id)
-    if(!order.status){busy=false;render();return}
-    if(['pagado','enviado','entregado'].includes(order.status)){
-      $('#notice').textContent='Pago confirmado · Pedido '+id.slice(0,8)+' · '+money(order.total)
-      localStorage.removeItem(key)
-      history.replaceState(null,'',location.pathname)
-      busy=false
-      await load()
-      return
-    }
-    if(order.status!=="pendiente"){busy=false;render();return}
-    $('#notice').textContent='Esperando confirmación de Mercado Pago. No repitas el pago. Actualiza esta página para consultar el estado.'
-    pay.disabled=true
-    await new Promise(resolve=>setTimeout(resolve,2000))
-  }
+let seller
+function chat(label,message){
+  const link=node('a',label,'contact-link')
+  link.href='https://wa.me/'+seller.phone+'?text='+encodeURIComponent('Hola, Laboratorio Diesel Martínez. '+message)
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  return link
 }
-window.onpageshow=e=>{if(e.persisted)location.reload()}
-start().catch(e=>$('#notice').textContent=e.message)
+load().catch(e=>$('#notice').textContent=e.message)

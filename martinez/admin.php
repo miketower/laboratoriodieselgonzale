@@ -50,8 +50,20 @@ function admin(string $route,array $b): array {
             ensure($fee===null||(is_int($fee)&&$fee>=0&&$fee<=9999900));
             query('UPDATE dm_content SET hero=?,shipping=? WHERE shop=?',[field($b,'hero',350,false),$fee,$mode]);
             break;
+        case 'admin/resend':
+            ensure($mode==='live','El correo está desactivado en demo');
+            checkTransferConfig();
+            $id=field($b,'id',32);
+            ensure(query("SELECT id FROM dm_orders WHERE id=? AND shop=? AND status='pendiente'",[$id,$mode])->fetch(),'El pedido ya no está pendiente',409);
+            ensure(notifyCustomer($id),'Falló el reenvío. Revisa SMTP.',502);
+            break;
+        case 'admin/confirm':
+            $id=field($b,'id',32);
+            ensure(query("UPDATE dm_orders SET status='pagado' WHERE id=? AND shop=? AND status='pendiente'",[$id,$mode])->rowCount()===1,'El pedido ya no está pendiente',409);
+            if ($mode==='live') notifyCustomer($id);
+            break;
         case 'admin/release':
-            releaseOrder(field($b,'id',32),true);
+            releaseOrder(field($b,'id',32));
             break;
         case 'admin/ship':
         case 'admin/deliver':

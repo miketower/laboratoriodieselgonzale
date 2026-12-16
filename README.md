@@ -1,4 +1,4 @@
-# Laboratorio de Diesel Martínez
+# Laboratorio Diesel Martínez
 
 Tienda PHP 8.2 y MySQL para https://laboratoriodieselmartinez.com. El código de la carpeta public corresponde a public_html en el ZIP. La instalación parte de un catálogo de demostración. No importa automáticamente datos de la versión anterior en SQLite.
 
@@ -13,22 +13,21 @@ Tienda PHP 8.2 y MySQL para https://laboratoriodieselmartinez.com. El código de
 7. Abre /tienda.html y /admin.html con HTTPS. Entra con admin y la contraseña generada. Prueba el buscador y realiza pedidos ficticios con recolección y con envío. Verifica cantidades, registro de guía y entrega. Comprueba que /martinez/config.php no sea accesible. El panel cierra sesiones tras 30 minutos de inactividad. Protege los accesos y el checkout con límites de solicitudes del alojamiento.
 8. El modo demo muestra tres artículos y envío nacional de ejemplo de $180 MXN. Cada modo tiene inventario, pedidos y contenido separados. En el panel define la descripción de portada, productos, imágenes HTTPS, precios finales y existencias. Una tarifa nacional vacía desactiva el envío, cero ofrece envío gratuito. La recolección permanece disponible. La guía de paquetería se registra manualmente.
 
-## Mercado Pago Checkout Pro
+## Pedidos por transferencia bancaria
 
-Configura en privado mp_token y mp_secret con el Access Token y la firma secreta de Webhooks de la aplicación. Cambia mode a sandbox, registra productos de prueba y configura el evento de pagos en la URL siguiente.
+En demo utiliza datos ficticios. Confirma el contacto en el carrito para generar una vista previa del mensaje. No se manda correo ni se muestran datos bancarios reales. La vista previa se genera con la misma plantilla del correo de producción.
 
-`https://laboratoriodieselmartinez.com/api.php?route=webhook`
+Para actualizar una instalación existente conserva la base de datos y el archivo privado martinez/config.php. No necesitas volver a importar el SQL. Añade los campos nuevos siguiendo config.example.php. Usa demo para probar y live solo en producción. Retira los archivos antiguos mercado.php y payments.php del servidor. Revisa el texto de portada personalizado si incluye el nombre anterior.
 
-El hospedaje necesita conexiones HTTPS salientes a api.mercadopago.com y debe permitir las notificaciones con los encabezados x-request-id y x-signature. Prueba con cuentas de prueba del proveedor. Comprueba la llegada de la notificación, el importe y el estado pagado en el panel. El regreso del navegador por sí solo no confirma el pago. La preferencia vence en una hora. Para reservas abandonadas espera 65 minutos y comprueba en Mercado Pago que no existe un pago aprobado o en proceso antes de liberarlas. Concilia manualmente contracargos, devoluciones, pagos tardíos y pedidos en estado revisar.
-
-## Correo y salida a producción
-
-Opcionalmente configura smtp_host, smtp_user (correo completo) y smtp_password de la cuenta de correo. Usa el nombre del servidor que indique cPanel para SSL/TLS en puerto 465. PHP cURL debe admitir SMTPS. En live se intenta enviar una confirmación al cliente tras pago, envío y entrega. Un fallo queda en el registro de PHP sin reintentos automáticos. Verifica el correo, SPF y DKIM con tu proveedor.
-
-Antes de activar live configura credenciales de producción, firma de producción, productos y tarifas reales. Restringe el acceso público durante la puesta a punto. Confirma contacto, WhatsApp, servicios, dirección de recolección, políticas de entrega y devolución, aviso de privacidad y respaldos. El WhatsApp actual permite elegir destinatario. Verifica una compra controlada, la conciliación y el correo antes de abrir ventas.
+- Configura seller_name, seller_email y whatsapp (formato internacional sin signos, 52 seguido de diez dígitos en México). Estos datos de contacto son públicos.
+- Configura bank, beneficiary y clabe (18 dígitos como cadena) únicamente en el archivo privado. Comprueba con el banco que los datos son correctos. Nunca guardes claves de banca electrónica. Las instrucciones de depósito se comparten con el comprador por correo.
+- Configura smtp_host, smtp_user (correo completo) y smtp_password. Usa el servidor SSL/TLS del proveedor en puerto 465 con cURL y SMTPS. Verifica SPF y DKIM. Haz una prueba de recepción controlada en el hospedaje antes de anunciar la tienda.
+- El cliente confirma que contactó al vendedor antes del pedido. Se reservan existencias y se genera un número DM- que identifica el pedido y sirve de concepto de transferencia. Si falla el correo inicial, el pedido se conserva. Puedes reenviar instrucciones desde el panel.
+- El cliente adjunta manualmente su comprobante al chat de WhatsApp. Antes de confirmar en el panel verifica el abono en la cuenta bancaria. Solo después procede la entrega o el registro de envío. Los pedidos pendientes no vencen automáticamente. Cancela los abandonados tras comprobar que no se recibió la transferencia. Esto devuelve el inventario una sola vez.
+- Revisa contacto, tarifas, productos, políticas de entrega y devolución, aviso de privacidad y respaldos. Limita las solicitudes de checkout y login en el alojamiento para proteger las reservas y los envíos de correo.
 
 ## Desarrollo en VS Code
 
 Usa PHP con pdo_mysql y MySQL local. Importa el SQL, genera el hash y crea martinez/config.php con tu base local y url http://127.0.0.1:3000. Desde la raíz ejecuta `php -S 127.0.0.1:3000 -t public`. El servidor de PHP sustituye al anterior npm start. La versión Node.js y SQLite permanece en el historial de Git en b89b1c2.
 
-Para pruebas automatizadas importa el SQL en una base nueva de prueba terminada en _test. Define TEST_DSN, TEST_USER y TEST_PASSWORD en el entorno local y ejecuta `php tests/tienda.php`. Las pruebas modifican la base y simulan Mercado Pago. Usa una base nueva en cada ejecución.
+Para pruebas automatizadas importa el SQL en una base nueva de prueba terminada en _test. Define TEST_DSN, TEST_USER y TEST_PASSWORD en el entorno local y ejecuta `php tests/tienda.php`. Las pruebas modifican la base y verifican la plantilla sin enviar correos. Usa una base nueva en cada ejecución.

@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tienda | Laboratorio de Diesel Martínez</title>
+<title>Tienda | Laboratorio Diesel Martínez</title>
 <link rel="icon" href="inyector.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="shop.css">
 </head>
 <body>
 <header><nav>
-<a class="brand" href="index.html"><img src="martinez.jpeg" alt=""><span>Laboratorio de Diesel <b>Martínez</b></span></a>
+<a class="brand" href="index.html"><img src="martinez.jpeg" alt=""><span>Laboratorio Diesel <b>Martínez</b></span></a>
 <a href="#carrito" class="store-link" id="count">Carrito (0)</a>
 </nav></header>
 <main class="wrap">
 <div id="mode" hidden>Demostración · Productos y precios de ejemplo. No se realiza ningún cobro.</div>
 <p role="status" id="notice"></p>
+<section hidden id="receipt" class="box" tabindex="-1" aria-live="polite"></section>
 <small>Refacciones · Monterrey</small>
 <h1>Tienda en línea</h1>
 <div class="layout">
@@ -30,7 +31,14 @@
 <div class="row">Envío <span id="fee"></span></div>
 <div class="row"><strong>Total en MXN</strong><strong id="total"></strong></div>
 
+<div class="payment-info">
+<strong>Transferencia bancaria</strong>
+<p>Antes de comprar, confirma con el vendedor la pieza, el precio y la entrega. Espera su autorización para transferir.</p>
+<div id="seller"></div>
+<p>Recibirás las instrucciones por correo. Después de transferir, envía el comprobante y tu número de pedido por WhatsApp.</p>
+</div>
 <form id="checkout">
+<label class="check"><input type="checkbox" id="contacted" required> Ya confirmé los detalles con el vendedor.</label>
 <label>Nombre completo<input name="name" autocomplete="name" required maxlength="150"></label>
 <label>Teléfono (10 dígitos)<input type="tel" inputmode="numeric" pattern="[0-9]{10}" name="phone" required autocomplete="tel-national"></label>
 <fieldset hidden disabled id="address">
@@ -42,7 +50,7 @@
 <label>Código postal<input inputmode="numeric" pattern="[0-9]{5}" name="zip" autocomplete="postal-code" required></label>
 </fieldset>
 <label>Correo electrónico<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-<button disabled>Continuar al pago</button>
+<button disabled>Solicitar instrucciones</button>
 <p role="alert" id="error"></p>
 </form>
 </aside>

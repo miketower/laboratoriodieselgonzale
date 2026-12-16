@@ -20,7 +20,7 @@ try {
     ensure(is_file("$private/config.php"),'Falta configurar la tienda.',503);
     $cfg=require "$private/config.php";
     $mode=$cfg['mode'];
-    ensure(in_array($mode,['demo','sandbox','live'],true),'Modo inválido',503);
+    ensure(in_array($mode,['demo','live'],true),'Modo inválido',503);
     $db=new PDO($cfg['dsn'],$cfg['user'],$cfg['password'],[
         PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
@@ -28,8 +28,7 @@ try {
         PDO::MYSQL_ATTR_FOUND_ROWS=>true,
     ]);
     require "$private/store.php";
-    require "$private/mercado.php";
-    require "$private/payments.php";
+    require "$private/mail.php";
     require "$private/admin.php";
     $route=$_GET['route']??'';
     if ($_SERVER['REQUEST_METHOD']==='GET') {
@@ -39,10 +38,6 @@ try {
         reply(['error'=>'Ruta desconocida'],404);
     }
     ensure($_SERVER['REQUEST_METHOD']==='POST', 'Método inválido',405);
-    if ($route==='webhook') {
-        webhook();
-        reply(['received'=>true]);
-    }
     ensure(str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json'));
     $raw=file_get_contents('php://input',false,null,0,100001);
     ensure(strlen($raw)<=100000);
