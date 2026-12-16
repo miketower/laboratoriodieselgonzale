@@ -122,3 +122,38 @@ footer a:hover{color:#ffc400}
 .store-link{font-weight:bold;border-bottom:3px solid #ffc400;padding:8px 0}
 @media(max-width:1130px){.links{display:none}}
 @media(max-width:470px){nav button{display:none}.store-link{background:#ffc400;padding:12px 18px;border-radius:5px}}
+
+.store-link{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.store-link::before,#add button::before,#products article button::before{
+  content:"";width:21px;height:21px;flex:none;background:url(carrito.svg) center/contain no-repeat
+}
+.product-link{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.product-link:hover h3,.product-link:focus-visible h3{text-decoration:underline #ffc400 3px;text-underline-offset:4px}
+#destacados{border-bottom:1px solid #ccc}
+.shelf-head,.shelf-controls:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shelf-head h2{margin:14px 0 25px}
+.shelf-controls button{padding:0;width:42px;height:42px;font-size:24px;background:#ffc400}
+.shelf-controls button:disabled{background:#e1e1dd;color:#707070;cursor:default}
+#shelf{
+  --columns:4;
+  display:grid;grid-auto-flow:column;gap:16px;
+  grid-auto-columns:calc((100% + 16px) / var(--columns) - 16px);
+  overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;
+  scrollbar-width:thin;scrollbar-color:#b9b9b4 transparent
+}
+#shelf .product-link{scroll-snap-align:start;background:white;border:1px solid #ddd;border-radius:8px;padding:20px}
+#shelf .product-link:focus-visible{outline-offset:-4px}
+#shelf img{width:100%;height:168px;object-fit:contain}
+#shelf h3{font-size:25px;margin-bottom:16px}
+#shelf strong{margin-top:auto;font-size:18px}
+#shelf span{border-top:1px solid #ddd;margin-top:16px;padding-top:14px;font-weight:bold;font-size:14px}
+#destacados .store-link{margin-top:15px}
+@media(prefers-reduced-motion:no-preference){#shelf{scroll-behavior:smooth}}
+@media(max-width:1100px){#shelf{--columns:3}}
+@media(max-width:800px){#shelf{--columns:2}}
+@media(max-width:550px){
+  #shelf{grid-auto-columns:87%}
+  .shelf-head h2{font-size:32px}
+  .shelf-controls button{width:38px;height:38px}
+  .store-link{padding:10px;gap:5px;font-size:14px}
+}

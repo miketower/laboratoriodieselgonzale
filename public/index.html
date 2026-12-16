@@ -25,6 +25,18 @@
 <div class="actions"><button>Preparar solicitud <i aria-hidden="true"></i></button><a href="#servicios">Ver servicios <i aria-hidden="true"></i></a></div>
 </div>
 </section>
+<section class="wrap" id="destacados" aria-labelledby="featured-title" aria-roledescription="carrusel" hidden>
+<small id="store-label">Tienda en línea</small>
+<div class="shelf-head">
+<h2 id="featured-title">Refacciones destacadas</h2>
+<div class="shelf-controls">
+<button aria-label="Productos anteriores" aria-controls="shelf" id="prev">←</button>
+<button aria-label="Productos siguientes" aria-controls="shelf" id="next">→</button>
+</div>
+</div>
+<div id="shelf" tabindex="0" aria-label="Productos destacados"></div>
+<a href="tienda.html" class="store-link">Ver toda la tienda</a>
+</section>
 <section id="servicios" class="wrap">
 <small>Servicios de laboratorio</small>
 <h2>Pruebas y reparación</h2>
@@ -118,6 +130,6 @@
 </form>
 <div id="resultado" hidden><h2>Tu solicitud</h2><textarea readonly aria-label="Mensaje"></textarea><p>Copia el mensaje para compartirlo con el laboratorio. No se ha enviado.</p><button id="copiar">Copiar mensaje</button> <button id="editar">Editar</button></div>
 </dialog>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

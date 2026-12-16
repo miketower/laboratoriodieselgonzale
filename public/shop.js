@@ -1,4 +1,4 @@
-import {$,money,node,action,api} from './common.js'
+import {$,money,node,action,api,productLink,readCart} from './common.js'
 const form=$('#checkout')
 const pay=$('#checkout button')
 const method=$('#method')
@@ -18,14 +18,10 @@ function catalog(){
   for(const p of products){
     if(!(p.name+' '+p.description).toLowerCase().includes(query))continue
     const card=node('article','')
-    const img=node('img','')
-    img.alt=''
-    const fallback=()=>{img.onerror=null;img.src='inyector.svg';img.className='symbol'}
-    if(p.image){img.onerror=fallback;img.src=p.image}else fallback()
     const qty=cart[p.id]||0
     const btn=action(!p.stock?'Agotado':qty?'Agregar otro':'Agregar al carrito',()=>change(p,qty+1))
     btn.disabled=busy||qty>=Math.min(p.stock,99)
-    card.append(img,node('h3',p.name),node('p',p.description),node('strong',money(p.price)+' MXN'),node('p',p.stock+' disponibles'),btn)
+    card.append(productLink(p),node('p',p.description),node('strong',money(p.price)+' MXN'),node('p',p.stock+' disponibles'),btn)
     list.append(card)
   }
   if(!list.children.length)list.append(node('p',query?'No encontramos coincidencias.':'Aún no hay productos publicados.'))
@@ -76,11 +72,7 @@ async function load(){
   if(seller.email)contact.append(node('p',seller.email))
   if(demo)contact.append(node('p','Prueba local. Puedes marcar la confirmación para ver un ejemplo del correo.'))
   $('#mode').hidden=!demo
-  const saved=JSON.parse(localStorage.getItem(key)||'{}')
-  cart={}
-  for(const p of products){
-    if(Number.isInteger(saved[p.id])&&saved[p.id]>0&&p.stock)cart[p.id]=Math.min(saved[p.id],p.stock,99)
-  }
+  cart=readCart(products,key)
   render()
 }
 $('#search').oninput=catalog
@@ -126,3 +118,5 @@ function chat(label,message){
   return link
 }
 load().catch(e=>$('#notice').textContent=e.message)
+
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
