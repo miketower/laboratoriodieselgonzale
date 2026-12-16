@@ -1,0 +1,122 @@
+[
+  [
+    "Inyectores y toberas",
+    "Inyector Common Rail",
+    "Inyectores y toberas · Inyector electrónico de alta presión con conector de dos vías.",
+    325000,
+    8,
+    "demo/01.jpg"
+  ],
+  [
+    "Inyectores y toberas",
+    "Inyector unitario",
+    "Inyectores y toberas · Conjunto con resorte y actuador eléctrico para motor diésel de trabajo pesado.",
+    468000,
+    5,
+    "demo/02.jpg"
+  ],
+  [
+    "Inyectores y toberas",
+    "Tobera de inyector",
+    "Inyectores y toberas · Punta de pulverización con aguja de precisión. Verifica el código de la pieza.",
+    79000,
+    16,
+    "demo/03.jpg"
+  ],
+  [
+    "Bombas de combustible",
+    "Bomba de alta presión",
+    "Bombas de combustible · Bomba para sistema Common Rail con válvula dosificadora.",
+    1245000,
+    3,
+    "demo/04.jpg"
+  ],
+  [
+    "Bombas de combustible",
+    "Bomba eléctrica de alimentación",
+    "Bombas de combustible · Bomba cilíndrica de baja presión para suministro de diésel.",
+    135000,
+    9,
+    "demo/05.jpg"
+  ],
+  [
+    "Bombas de combustible",
+    "Bomba manual de cebado",
+    "Bombas de combustible · Cebador de émbolo para purgar aire del circuito de combustible.",
+    58500,
+    12,
+    "demo/06.jpg"
+  ],
+  [
+    "Filtración",
+    "Cartucho filtrante diésel",
+    "Filtración · Elemento de papel plegado para portafiltro reutilizable.",
+    29000,
+    30,
+    "demo/07.jpg"
+  ],
+  [
+    "Filtración",
+    "Filtro de combustible roscado",
+    "Filtración · Filtro metálico de reemplazo con junta de sellado.",
+    42000,
+    24,
+    "demo/08.jpg"
+  ],
+  [
+    "Filtración",
+    "Separador de agua y diésel",
+    "Filtración · Conjunto con vaso transparente y drenaje inferior.",
+    119000,
+    7,
+    "demo/09.jpg"
+  ],
+  [
+    "Turbocargadores",
+    "Turbocargador completo",
+    "Turbocargadores · Conjunto de turbina y compresor. Confirma la orientación de las conexiones.",
+    1590000,
+    2,
+    "demo/10.jpg"
+  ],
+  [
+    "Turbocargadores",
+    "Cartucho central CHRA",
+    "Turbocargadores · Núcleo de turbocargador con eje y ruedas de turbina y compresor.",
+    525000,
+    6,
+    "demo/11.jpg"
+  ],
+  [
+    "Turbocargadores",
+    "Actuador neumático de turbo",
+    "Turbocargadores · Actuador de diafragma con varilla de control.",
+    178000,
+    8,
+    "demo/12.jpg"
+  ],
+  [
+    "Sellos y sensores",
+    "Kit de sellos de retorno",
+    "Sellos y sensores · Cinco juntas tóricas de distintas medidas para el retorno de combustible.",
+    23500,
+    40,
+    "demo/13.jpg"
+  ],
+  [
+    "Sellos y sensores",
+    "Arandelas de cobre para inyector",
+    "Sellos y sensores · Juego de cinco arandelas de sellado en medidas surtidas.",
+    16500,
+    35,
+    "demo/14.jpg"
+  ],
+  [
+    "Sellos y sensores",
+    "Sensor de presión de riel",
+    "Sellos y sensores · Transductor roscado con conector eléctrico para riel de combustible.",
+    159500,
+    11,
+    "demo/15.jpg"
+  ]
+]

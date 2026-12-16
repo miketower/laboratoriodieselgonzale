@@ -32,7 +32,8 @@ function admin(string $route,array $b): array {
             break;
         case 'admin/product':
             $image=field($b,'image',1000,false);
-            ensure(!$image || (filter_var($image,FILTER_VALIDATE_URL)&&str_starts_with($image,'https://')),'Imagen HTTPS inválida');
+            $localPhoto=$mode==='demo' && preg_match('~^demo/[0-9]{2}\.jpg$~D',$image) && is_file(dirname(__DIR__).'/public/'.$image);
+            ensure(!$image || $localPhoto || (filter_var($image,FILTER_VALIDATE_URL)&&str_starts_with($image,'https://')),'Imagen HTTPS inválida');
             $price=$b['price']??null;
             $stock=$b['stock']??null;
             ensure(is_int($price)&&$price>=1000&&$price<=99999999&&is_int($stock)&&$stock>=0&&$stock<=100000);
