@@ -69,11 +69,10 @@ if (location.protocol.startsWith('http')) {
   }).catch(() => {}) // La portada también funciona en un servidor estático.
 }
 
-function showShelf({products,demo}){
+function showShelf({products}){
   const shelf=$('#shelf')
   const selection=products.filter(p=>p.stock>0).slice(0,8)
   if(!selection.length)return
-  if(demo)$('#store-label').textContent='Tienda · Demostración'
   for(const product of selection){
     const link=productLink(product)
     link.append(node('strong',money(product.price)+' MXN'),node('span','Ver detalle →'))

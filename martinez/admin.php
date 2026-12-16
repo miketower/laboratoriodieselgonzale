@@ -32,7 +32,7 @@ function admin(string $route,array $b): array {
             break;
         case 'admin/product':
             $image=field($b,'image',1000,false);
-            $localPhoto=$mode==='demo' && preg_match('~^demo/[0-9]{2}\.jpg$~D',$image) && is_file(dirname(__DIR__).'/public/'.$image);
+            $localPhoto=$mode==='demo' && preg_match('~^demo/[0-9]{2}\.jpg$~D',$image) && is_file(dirname($_SERVER['SCRIPT_FILENAME']).'/'.$image);
             ensure(!$image || $localPhoto || (filter_var($image,FILTER_VALIDATE_URL)&&str_starts_with($image,'https://')),'Imagen HTTPS inválida');
             $price=$b['price']??null;
             $stock=$b['stock']??null;
@@ -52,7 +52,7 @@ function admin(string $route,array $b): array {
             query('UPDATE dm_content SET hero=?,shipping=? WHERE shop=?',[field($b,'hero',350,false),$fee,$mode]);
             break;
         case 'admin/resend':
-            ensure($mode==='live','El correo está desactivado en demo');
+            ensure($mode==='live','El envío de correo está desactivado');
             checkTransferConfig();
             $id=field($b,'id',32);
             ensure(query("SELECT id FROM dm_orders WHERE id=? AND shop=? AND status='pendiente'",[$id,$mode])->fetch(),'El pedido ya no está pendiente',409);

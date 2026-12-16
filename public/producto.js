@@ -2,12 +2,11 @@ import {$,api,money,productImage,readCart} from './common.js'
 
 async function start(){
   const id=new URLSearchParams(location.search).get('id')
-  const {products,mode,demo,shipping,seller}=await api('catalog')
+  const {products,mode,shipping,seller}=await api('catalog')
   const product=products.find(p=>String(p.id)===id)
   if(!product)throw Error('Esta refacción no está disponible. Consulta el catálogo actualizado.')
   document.title=product.name+' | Laboratorio Diesel Martínez'
   $('#notice').textContent=''
-  $('#mode').hidden=!demo
   const image=productImage(product)
   image.alt=product.name
   $('#photo').append(image)

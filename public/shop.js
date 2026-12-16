@@ -54,13 +54,14 @@ function render(){
   $('#fee').textContent=money(count?shipping():0)
   $('#total').textContent=money(total+(count?shipping():0))
   pay.disabled=busy||!count
-  pay.textContent=busy?'Procesando…':demo?'Probar pedido':'Solicitar instrucciones'
+  pay.textContent=busy?'Procesando…':'Registrar pedido'
   localStorage.setItem(key,JSON.stringify(cart))
 }
 async function load(){
   const data=await api('catalog')
   products=data.products
   demo=data.demo
+  $('#mail-info').hidden=demo
   key='cart-'+data.mode
   fee=data.shipping
   method.options[1].disabled=fee===null
@@ -70,8 +71,6 @@ async function load(){
   contact.replaceChildren(node('strong',seller.name))
   if(seller.phone)contact.append(chat('Consultar por WhatsApp','Quiero confirmar mi pedido antes de comprar.'))
   if(seller.email)contact.append(node('p',seller.email))
-  if(demo)contact.append(node('p','Prueba local. Puedes marcar la confirmación para ver un ejemplo del correo.'))
-  $('#mode').hidden=!demo
   cart=readCart(products,key)
   render()
 }
@@ -89,10 +88,12 @@ form.onsubmit=async event=>{
     const result=await api('checkout',{email:email.trim(),items,delivery,shipping:shipping(),contacted:$('#contacted').checked})
     const receipt=$('#receipt')
     receipt.hidden=false
-    receipt.replaceChildren(node('small','Pendiente de pago'),node('h2','Pedido '+result.number))
+    receipt.replaceChildren(node('small',demo?'Pedido registrado':'Pendiente de pago'))
     if(demo){
-      receipt.append(node('p','Vista previa del correo. No se envió ningún mensaje.'),node('pre',result.preview))
+      receipt.append(node('pre',result.preview))
+      if(seller.phone)receipt.append(chat('Consultar pedido por WhatsApp','Quiero consultar el pedido '+result.number))
     }else{
+      receipt.append(node('h2','Pedido '+result.number))
       receipt.append(node('p',result.sent?'Revisa tu correo y la carpeta de spam. Antes de transferir, confirma los datos con el vendedor.':'El pedido quedó guardado, pero falló el envío del correo. Pide el reenvío al vendedor. No repitas el pedido.'))
       receipt.append(node('p',seller.name+' · '+seller.email+' · +'+seller.phone))
       receipt.append(chat(result.sent?'Enviar comprobante por WhatsApp':'Pedir reenvío por WhatsApp',

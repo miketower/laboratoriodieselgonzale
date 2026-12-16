@@ -2,6 +2,10 @@
 
 Tienda PHP 8.2 y MySQL para https://laboratoriodieselmartinez.com. El código de la carpeta public corresponde a public_html en el ZIP. La instalación parte de un catálogo de demostración. No importa automáticamente datos de la versión anterior en SQLite.
 
+## Generar el ZIP desde la terminal de VS Code
+
+En macOS, ejecuta `sh preparar-cpanel.sh` desde el repositorio actualizado. Necesitas Git, PHP, zip y unzip. El comando crea o reemplaza cpanel.zip en la raíz con public_html, martinez, database y esta guía. No incluye config.php, cuentas locales ni pedidos. El SQL del ZIP incluye los 15 productos con fotos para una base nueva. Evita reimportar sobre una instalación con datos propios.
+
 ## Instalación en cPanel
 
 1. Respalda archivos y bases del sitio actual. En Dominios confirma la raíz de laboratoriodieselmartinez.com. Verifica AutoSSL, HTTPS y la redirección de HTTP a HTTPS. Selecciona PHP 8.2 o superior para este dominio y activa PDO, pdo_mysql, session y curl. Se probó con PHP 8.2.32 y MariaDB 10.11. Para producción usa una versión mantenida por tu proveedor.
@@ -11,11 +15,11 @@ Tienda PHP 8.2 y MySQL para https://laboratoriodieselmartinez.com. El código de
 5. Antes de crear config.php, genera una contraseña aleatoria para el panel. En la terminal de cPanel ejecuta `php ~/martinez/generar-clave.php`. Sin terminal puedes copiar temporalmente generar-clave.php a la raíz web, abrir https://laboratoriodieselmartinez.com/generar-clave.php una vez y retirar esa copia al terminar. Guarda la contraseña en un gestor y conserva el hash de la misma ejecución. El generador no registra cuentas ni guarda datos.
 6. Copia martinez/config.example.php a martinez/config.php en la carpeta privada. Edita dsn, user y password para MySQL. Sustituye CUENTA_tienda en dsn por el nombre completo de la base. Confirma el servidor MySQL con tu proveedor. En admins coloca el hash entre comillas simples junto a admin. Para añadir otro administrador usa otro nombre y otro hash. Todos los administradores tienen los mismos permisos. Usa permisos 600 para config.php si PHP corre como dueño de la cuenta. Nunca compartas el archivo. Mantén mode en demo para las primeras pruebas.
 7. Abre /tienda.html y /admin.html con HTTPS. Entra con admin y la contraseña generada. Prueba el buscador y realiza pedidos ficticios con recolección y con envío. Verifica cantidades, registro de guía y entrega. Comprueba que /martinez/config.php no sea accesible. El panel cierra sesiones tras 30 minutos de inactividad. Protege los accesos y el checkout con límites de solicitudes del alojamiento.
-8. El modo demo muestra tres artículos y envío nacional de ejemplo de $180 MXN. Cada modo tiene inventario, pedidos y contenido separados. En el panel define la descripción de portada, productos, imágenes HTTPS, precios finales y existencias. Una tarifa nacional vacía desactiva el envío, cero ofrece envío gratuito. La recolección permanece disponible. La guía de paquetería se registra manualmente.
+8. El modo demo del ZIP muestra 15 artículos y envío nacional de ejemplo de $180 MXN. Cada modo tiene inventario, pedidos y contenido separados. En el panel define la descripción de portada, productos, imágenes HTTPS, precios finales y existencias. Una tarifa nacional vacía desactiva el envío, cero ofrece envío gratuito. La recolección permanece disponible. La guía de paquetería se registra manualmente.
 
 ## Pedidos por transferencia bancaria
 
-En demo utiliza datos ficticios. Confirma el contacto en el carrito para generar una vista previa del mensaje. No se manda correo ni se muestran datos bancarios reales. La vista previa se genera con la misma plantilla del correo de producción.
+En demo utiliza datos ficticios. El sitio presenta el catálogo sin etiquetas de demostración. Protege la carpeta del dominio con Privacidad del directorio de cPanel antes de publicar los archivos. Los pedidos se guardan y reservan inventario. Se muestra un resumen sin enviar correo ni revelar datos bancarios. Mantén el acceso restringido hasta confirmar tarifas, existencias y datos comerciales.
 
 Para actualizar una instalación existente conserva la base de datos y el archivo privado martinez/config.php. No necesitas volver a importar el SQL. Añade los campos nuevos siguiendo config.example.php. Usa demo para probar y live solo en producción. Retira los archivos antiguos mercado.php y payments.php del servidor. Revisa el texto de portada personalizado si incluye el nombre anterior.
 

@@ -7,7 +7,6 @@ async function request(route='',body={},message=''){
     login.hidden=true
     login.reset()
     $('#panel').hidden=false
-    $('#mode').hidden=!data.demo
     if(!route||route==='/content'){
       $('#content textarea').value=data.hero
       $('#fee').value=data.shipping===null?'':data.shipping/100
@@ -37,7 +36,7 @@ async function request(route='',body={},message=''){
     for(const o of data.orders){
       const number='DM-'+o.id.slice(0,12).toUpperCase()
       const line=node('div','','line')
-      line.append(node('strong',number+' · '+o.status+' · '+money(o.total)),
+      line.append(node('strong',number+' · '+(o.status==='simulado'?'registrado':o.status)+' · '+money(o.total)),
         node('p',new Date(o.created).toLocaleString('es-MX')+' · '+o.email),
         node('div',JSON.parse(o.items).map(i=>i.qty+' × '+i.name).join(', ')))
       const d=JSON.parse(o.delivery)

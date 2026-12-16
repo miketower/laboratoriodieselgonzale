@@ -15,7 +15,7 @@ article p{flex:1}
 article button,article button:hover{background:#ffc400;color:#151515;padding:14px;width:100%;margin-top:16px}
 button:disabled{opacity:.55;cursor:default}
 button{padding:13px 16px}
-#mode,#notice:not(:empty){background:#fff1be;border-left:4px solid #ffc400;padding:16px;line-height:1.5;margin-bottom:22px}
+#notice:not(:empty){background:#fff1be;border-left:4px solid #ffc400;padding:16px;line-height:1.5;margin-bottom:22px}
 #notice:not(:empty){position:sticky;top:calc(var(--nav-height) + 4px);z-index:1}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
 .line{padding:16px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}

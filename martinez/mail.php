@@ -38,13 +38,17 @@ function messageFor(array $o): string {
     $lines[]=$delivery['method']==='envio'?'Envío nacional: '.$price($o['shipping']):'Recolección en el laboratorio';
     $lines[]='Total: '.$price($o['total']);
     if ($o['status']==='pendiente') {
-        $demo=$mode==='demo';
-        $lines[]=$demo?"\nDEMO · No realices transferencias.":"\nPedido pendiente de pago.";
+        if ($mode==='demo') {
+            $lines[]="\nConserva tu número de pedido para consultar la disponibilidad con el vendedor.";
+            $lines[]='No realices transferencias. No se ha enviado ningún correo.';
+            return implode("\n",$lines);
+        }
+        $lines[]="\nPedido pendiente de pago.";
         $lines[]='1. Antes de comprar, contacta al vendedor por WhatsApp. Confirma compatibilidad, disponibilidad, total y entrega. Espera su autorización antes de transferir.';
         $lines[]='2. Transfiere el total exacto por SPEI a la siguiente cuenta.';
-        $lines[]='Banco: '.($demo?'[banco]':$cfg['bank']);
-        $lines[]='Beneficiario: '.($demo?'[titular]':$cfg['beneficiary']);
-        $lines[]='CLABE: '.($demo?'[CLABE de 18 dígitos]':$cfg['clabe']);
+        $lines[]='Banco: '.$cfg['bank'];
+        $lines[]='Beneficiario: '.$cfg['beneficiary'];
+        $lines[]='CLABE: '.$cfg['clabe'];
         $lines[]="Concepto: $number";
         $lines[]='3. Envía el comprobante por WhatsApp junto con tu número de pedido. Confirmaremos tu pago cuando veamos el abono en la cuenta.';
     } else {
