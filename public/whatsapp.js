@@ -1,3 +1,8 @@
+// El botón y sus estilos se actualizan juntos, incluso con style.css en caché.
+const styles=document.createElement('link')
+styles.rel='stylesheet'
+styles.href=new URL('whatsapp.css?v=5',import.meta.url).href
+document.head.append(styles)
 const chat=document.createElement('div')
 chat.innerHTML=`
   <div class="wa-tip" hidden>
