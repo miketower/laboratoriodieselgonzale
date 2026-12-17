@@ -6,7 +6,7 @@
 <title>Tienda | Laboratorio Diesel Martínez</title>
 <link rel="icon" href="inyector.svg">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="shop.css?v=2">
 </head>
 <body>
 <header><nav>
@@ -21,7 +21,9 @@
 <div class="layout">
 <section aria-label="Productos">
 <input type="search" id="search" aria-label="Buscar productos" placeholder="Buscar refacciones…">
+<div id="range" role="status" tabindex="-1"></div>
 <div id="products"></div>
+<div id="pager" role="navigation" aria-label="Páginas del catálogo" hidden></div>
 </section>
 <aside id="carrito">
 <h2>Tu carrito</h2>
@@ -56,5 +58,5 @@
 </div>
 </main>
 <footer><div class="wrap"><a href="index.html">← Volver al laboratorio</a></div></footer>
-<script type="module" src="shop.js?v=20261217"></script>
+<script type="module" src="shop.js?v=2"></script>
 </body></html>

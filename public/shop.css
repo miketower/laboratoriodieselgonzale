@@ -54,3 +54,12 @@ fieldset{min-width:0;border:1px solid #ddd;margin:0 0 14px} #checkout button{wid
   #photo{padding:20px}
   #photo img{height:245px}
 }
+#search{scroll-margin-top:calc(var(--nav-height,100px) + 16px)}
+#range:not(:empty){margin:0 0 16px;font-size:14px;color:#555}
+#pager:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:26px 0}
+#pager button{min-width:42px;min-height:44px;padding:8px 12px;background:white;border:1px solid #ccc;color:#151515;border-radius:5px}
+#pager button[aria-current],#pager button:enabled:hover{background:#ffc400;border-color:#ffc400}
+@media(max-width:680px){
+  #pager button:first-child,#pager button:last-child{order:1;flex:1 0 45%}
+  #pager button{min-width:36px;padding:6px}
+}

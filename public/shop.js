@@ -11,12 +11,58 @@ function change(p,qty){
   if(cart[p.id]<=0)delete cart[p.id]
   render()
 }
+const pageSize=12
+const params=new URLSearchParams(location.search)
+let page=Number(params.get('pagina'))||1
+$('#search').value=params.get('buscar')||''
+
+function paginate(total){
+  const pages=Math.ceil(total/pageSize)
+  page=Math.max(1,Math.min(Math.trunc(page),pages))
+  const start=(page-1)*pageSize
+  const range=$('#range')
+  range.textContent=total ? `Mostrando ${start+1}–${Math.min(start+pageSize,total)} de ${total}` : ''
+  const pager=$('#pager')
+  pager.replaceChildren()
+  pager.hidden=pages<=1
+  if(pager.hidden)return start
+
+  function control(label,target){
+    const button=action(label,()=>{
+      page=target
+      catalog()
+      range.focus({preventScroll:true})
+      $('#search').scrollIntoView({block:'start'})
+    })
+    button.disabled=target<1||target>pages
+    if(target===page)button.setAttribute('aria-current','page')
+    pager.append(button)
+  }
+  control('Anterior',page-1)
+  let previous=0
+  for(let i=1;i<=pages;i++){
+    if(i!==1&&i!==pages&&Math.abs(i-page)>1)continue
+    if(i>previous+1)pager.append(node('span','…'))
+    control(String(i),i)
+    previous=i
+  }
+  control('Siguiente',page+1)
+  return start
+}
+
 function catalog(){
   const list=$('#products')
   list.replaceChildren()
   const query=$('#search').value.trim().toLowerCase()
-  for(const p of products){
-    if(!(p.name+' '+p.description).toLowerCase().includes(query))continue
+  const matches=products.filter(p=>(p.name+' '+p.description).toLowerCase().includes(query))
+  const start=paginate(matches.length)
+  const url=new URL(location.href)
+  if(page>1)url.searchParams.set('pagina',page)
+  else url.searchParams.delete('pagina')
+  if(query)url.searchParams.set('buscar',$('#search').value)
+  else url.searchParams.delete('buscar')
+  if(url.href!==location.href)history.replaceState(null,'',url)
+  for(const p of matches.slice(start,start+pageSize)){
     const card=node('article','')
     const qty=cart[p.id]||0
     const btn=action(!p.stock?'Agotado':qty?'Agregar otro':'Agregar al carrito',()=>change(p,qty+1))
@@ -74,7 +120,7 @@ async function load(){
   cart=readCart(products,key)
   render()
 }
-$('#search').oninput=catalog
+$('#search').oninput=()=>{page=1;catalog()}
 form.onsubmit=async event=>{
   event.preventDefault()
   if(busy)return
