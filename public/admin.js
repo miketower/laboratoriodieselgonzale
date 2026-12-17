@@ -43,12 +43,23 @@ async function request(route='',body={},message=''){
       const d=JSON.parse(o.delivery)
       const destination=d.method==='envio'?'Envío '+money(o.shipping)+' · '+[d.street,d.district,d.city,d.state,d.zip].join(', '):'Recoger en laboratorio'
       line.append(node('p',d.name+' · '+d.phone+' · '+destination),node('code',o.id))
+      if(!data.demo){
+        const resend=node('div','','row')
+        for(const [recipient,label] of [['customer','cliente'],['seller','vendedor']]){
+          const button=action('Reenviar al '+label,async ()=>{
+            button.disabled=true
+            await request('/resend',{id:o.id,recipient},'Correo enviado al '+label)
+            button.disabled=false
+          })
+          resend.append(button)
+        }
+        line.append(resend)
+      }
       if(o.status==='pendiente'){
         const controls=node('div','','row')
         controls.append(action('Confirmar transferencia',()=>{
           if(confirm('¿Ya verificaste el abono de '+money(o.total)+' en tu cuenta para '+number+'? El comprobante por sí solo no confirma el pago.'))request('/confirm',{id:o.id},'Transferencia confirmada')
         }))
-        if(!data.demo)controls.append(action('Reenviar instrucciones',()=>request('/resend',{id:o.id},'Correo enviado')))
         controls.append(action('Cancelar pedido',()=>{
           if(confirm('¿Cancelar '+number+' y devolver las unidades al inventario? Verifica antes que no haya un abono.'))request('/release',{id:o.id},'Pedido cancelado')
         }))

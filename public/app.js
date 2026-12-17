@@ -43,12 +43,6 @@ copy.onclick = async () => {
 
 if (location.protocol.startsWith('http')) {
   fetch('api.php?route=catalog').then(r => r.ok ? r.json() : {}).then(data => {
-    if (data.seller?.phone) {
-      const link = document.querySelector('.whatsapp')
-      link.href = 'https://wa.me/' + data.seller.phone + link.search
-      link.title = 'Contactar al vendedor por WhatsApp'
-      link.setAttribute('aria-label',link.title)
-    }
     if (data.products?.length) {
       showShelf(data)
       const key='cart-'+data.mode

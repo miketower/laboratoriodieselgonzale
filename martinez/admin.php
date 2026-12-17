@@ -55,13 +55,15 @@ function admin(string $route,array $b): array {
             ensure($mode==='live','El envío de correo está desactivado');
             checkTransferConfig();
             $id=field($b,'id',32);
-            ensure(query("SELECT id FROM dm_orders WHERE id=? AND shop=? AND status='pendiente'",[$id,$mode])->fetch(),'El pedido ya no está pendiente',409);
-            ensure(notifyCustomer($id),'Falló el reenvío. Revisa SMTP.',502);
+            $recipient=$b['recipient']??'customer';
+            ensure(in_array($recipient,['customer','seller'],true));
+            ensure(query("SELECT id FROM dm_orders WHERE id=? AND shop=?",[$id,$mode])->fetch(),'Pedido desconocido',404);
+            ensure(notifyOrder($id,$recipient==='seller'),'Falló el reenvío. Revisa SMTP.',502);
             break;
         case 'admin/confirm':
             $id=field($b,'id',32);
             ensure(query("UPDATE dm_orders SET status='pagado' WHERE id=? AND shop=? AND status='pendiente'",[$id,$mode])->rowCount()===1,'El pedido ya no está pendiente',409);
-            if ($mode==='live') notifyCustomer($id);
+            if ($mode==='live') notifyOrder($id);
             break;
         case 'admin/release':
             releaseOrder(field($b,'id',32));
@@ -83,7 +85,7 @@ function admin(string $route,array $b): array {
             }
             ensure(query('UPDATE dm_orders SET status=?,delivery=? WHERE id=? AND status=?',
                 [$status,json_encode($delivery),$id,$order['status']])->rowCount()===1,'El pedido cambió',409);
-            if ($mode==='live') notifyCustomer($id);
+            if ($mode==='live') notifyOrder($id);
             break;
         default: throw new RequestError('Ruta desconocida',404);
     }

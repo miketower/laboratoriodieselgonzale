@@ -12,7 +12,7 @@ return [
     // WhatsApp en formato internacional, solo dígitos. Para México, 52 + 10 dígitos.
     'seller_name' => 'Laboratorio Diesel Martínez',
     'seller_email' => '',
-    'whatsapp' => '',
+    'whatsapp' => '528117648835',
     'bank' => '',
     'beneficiary' => '',
     'clabe' => '',

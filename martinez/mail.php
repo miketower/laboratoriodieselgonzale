@@ -7,7 +7,7 @@ function orderNumber(string $id): string {
 
 function sellerContact(): array {
     global $cfg;
-    $phone=trim($cfg['whatsapp']??'');
+    $phone=trim($cfg['whatsapp']??'') ?: '528117648835';
     return [
         'name'=>trim($cfg['seller_name']??'Laboratorio Diesel Martínez'),
         'email'=>filter_var($cfg['seller_email']??'',FILTER_VALIDATE_EMAIL)?:'',
@@ -26,17 +26,29 @@ function checkTransferConfig(): void {
         'Las transferencias aún no están habilitadas. Contacta al vendedor.',503);
 }
 
-function messageFor(array $o): string {
+function messageFor(array $o, bool $sales=false): string {
     global $cfg,$mode;
     $number=orderNumber($o['id']);
     $seller=sellerContact();
     $price=fn($cents)=>'$'.number_format($cents/100,2).' MXN';
     $delivery=json_decode($o['delivery'],true);
     $lines=['Laboratorio Diesel Martínez',"Pedido $number",'','Hola, '.$delivery['name'].'.'];
+    if ($sales) {
+        $lines=['Laboratorio Diesel Martínez',"Pedido $number","Estado: ".$o['status'],'',
+            'Cliente: '.$delivery['name'],'Correo: '.$o['email'],'Teléfono: '.$delivery['phone']];
+        if ($delivery['method']==='envio') {
+            $lines[]='Dirección: '.implode(', ',array_map(fn($key)=>$delivery[$key],['street','district','city','state','zip']));
+        }
+        $lines[]='';
+    }
     foreach (json_decode($o['items'],true) as $p)
         $lines[]=$p['qty'].' × '.$p['name'].' — '.$price($p['qty']*$p['price']);
     $lines[]=$delivery['method']==='envio'?'Envío nacional: '.$price($o['shipping']):'Recolección en el laboratorio';
     $lines[]='Total: '.$price($o['total']);
+    if ($sales) {
+        if ($o['status']==='pendiente') $lines[]="Confirma la disponibilidad y la entrega con el cliente. Verifica el abono antes de marcar el pedido como pagado.";
+        return implode("\n",$lines);
+    }
     if ($o['status']==='pendiente') {
         if ($mode==='demo') {
             $lines[]="\nGuarda este número y compártelo con el vendedor para confirmar la disponibilidad y la entrega.";
@@ -61,17 +73,71 @@ function messageFor(array $o): string {
     return implode("\n",$lines);
 }
 
-function notifyCustomer(string $id): bool {
+function orderHtml(array $o, bool $sales): string {
+    global $cfg;
+    $escape=fn($value)=>htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $number=orderNumber($o['id']);
+    $title=$sales?'Pedido de cliente':($o['status']==='pendiente'?'Recibimos tu pedido':'Actualización de tu pedido');
+    $base=rtrim($cfg['url']??'','/');
+    if (!str_starts_with($base,'https://')) $base='https://laboratoriodieselmartinez.com';
+    $logo=$escape($base.'/martinez.jpeg');
+    $html=<<<HTML
+<!doctype html><html lang="es"><body style="margin:0;background:#f4f4f4;font-family:Arial,sans-serif;color:#191919">
+<div style="max-width:580px;margin:20px auto;background:white">
+<div style="padding:14px;text-align:center"><img src="$logo" alt="Laboratorio Diesel Martínez" width="112"></div>
+<div style="background:#171717;color:white;padding:22px;border-bottom:6px solid #ffc400">
+<strong style="color:#ffc400">$number</strong><h1 style="margin:6px 0;font-size:24px">$title</h1></div>
+<div style="padding:22px;line-height:1.55;overflow-wrap:anywhere">
+HTML;
+    foreach (array_slice(explode("\n",messageFor($o,$sales)),3) as $line) {
+        if (str_starts_with($line,'WhatsApp: +')) {
+            $html.='<p>WhatsApp · +'.sellerContact()['phone'].'</p>';
+            continue;
+        }
+        $style='margin:7px 0';
+        if (str_starts_with($line,'Total: ')) $style.=';background:#fff3c4;padding:12px;font-weight:bold;font-size:19px';
+        $html.='<p style="'.$style.'">'.$escape($line).'</p>';
+    }
+    if (!$sales) {
+        $phone=sellerContact()['phone'];
+        $url="https://wa.me/$phone?text=".rawurlencode("Hola, quisiera consultar mi pedido $number.");
+        $button='Consultar por WhatsApp';
+        if ($o['status']==='pendiente') {
+            $url="https://wa.me/$phone?text=".rawurlencode("Hola, envío el comprobante del pedido $number.");
+            $button='Enviar comprobante por WhatsApp';
+        }
+        $html.='<a style="display:inline-block;background:#087447;color:white;padding:14px;border-radius:6px;text-decoration:none;font-weight:bold" href="'.$escape($url).'">'.$button.'</a>';
+    }
+    return $html.'</div></div></body></html>';
+}
+
+function orderEmail(array $o, bool $sales, bool $new=false): string {
+    global $cfg;
+    $from=$cfg['smtp_user'];
+    $to=$sales?$cfg['seller_email']:$o['email'];
+    $reply=$sales?$o['email']:$cfg['seller_email'];
+    foreach ([$from,$to,$reply] as $address) {
+        if (!filter_var($address,FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Correo inválido');
+    }
+    $subject=($sales&&$new?'Nuevo pedido':'Pedido').' '.orderNumber($o['id']).' · '.$o['status'];
+    $boundary='dm_'.bin2hex(random_bytes(16));
+    $msg="From: $from\r\nTo: $to\r\nReply-To: $reply\r\nSubject: =?UTF-8?B?".base64_encode($subject)."?=\r\n".
+        "Date: ".date(DATE_RFC2822)."\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$boundary\"\r\n\r\n";
+    foreach (['plain'=>messageFor($o,$sales),'html'=>orderHtml($o,$sales)] as $type=>$body) {
+        $msg.="--$boundary\r\nContent-Type: text/$type; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode($body));
+    }
+    return $msg."--$boundary--\r\n";
+}
+
+function notifyOrder(string $id, bool $sales=false, bool $new=false): bool {
     global $cfg,$mode;
     if ($mode!=='live') return false;
     try {
         $o=query('SELECT * FROM dm_orders WHERE id=? AND shop=?',[$id,$mode])->fetch();
+        if (!$o) return false;
         $from=$cfg['smtp_user'];
-        $to=$o['email'];
-        $text=messageFor($o);
-        $subject='Laboratorio Diesel Martínez · '.orderNumber($id).' · '.$o['status'];
-        $msg="From: $from\r\nTo: $to\r\nReply-To: ".$cfg['seller_email']."\r\nSubject: =?UTF-8?B?".base64_encode($subject)."?=".
-            "\r\nDate: ".date(DATE_RFC2822)."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode($text));
+        $to=$sales?$cfg['seller_email']:$o['email'];
+        $msg=orderEmail($o,$sales,$new);
         $stream=fopen('php://temp','w+');
         fwrite($stream,$msg);
         rewind($stream);
@@ -82,7 +148,7 @@ function notifyCustomer(string $id): bool {
         if (curl_exec($h)===false) throw new RuntimeException();
         return true;
     } catch (Throwable) {
-        error_log('Martinez: fallo SMTP para pedido '.$id);
+        error_log('Martinez: fallo SMTP '.($sales?'ventas':'cliente').' para pedido '.$id);
         return false;
     }
 }

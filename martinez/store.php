@@ -75,7 +75,8 @@ function checkout(array $b): array {
     if ($mode==='demo') {
         $result['preview']=messageFor(query('SELECT * FROM dm_orders WHERE id=?',[$id])->fetch());
     } else {
-        $result['sent']=notifyCustomer($id);
+        $result['sent']=notifyOrder($id);
+        notifyOrder($id,true,true);
     }
     return $result;
 }

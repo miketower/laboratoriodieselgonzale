@@ -57,3 +57,17 @@ $text=messageFor($order);
 foreach (array_merge(array_values($cfg),['comprobante','WhatsApp',$result['number'],'13,000.00']) as $value)
     verify(str_contains($text,$value),'Dato incluido en el correo');
 verify(!str_contains(json_encode(catalog(false)),$cfg['clabe']),'Cuenta bancaria ausente del catálogo');
+$cfg['smtp_user']='ventas@example.com';
+$order['delivery']=json_encode(['name'=>'<Ana>','phone'=>'8112345678','method'=>'recoger']);
+$html=orderHtml($order,false);
+verify(str_contains($html,'&lt;Ana&gt;') && str_contains($html,'https://wa.me/'.$cfg['whatsapp']) &&
+    str_contains($html,'Enviar comprobante') && str_contains($html,'martinez.jpeg'),'Plantilla con escape, logo y comprobante');
+foreach ([false,true] as $sales) {
+    $mime=orderEmail($order,$sales,true);
+    $to=$sales?$cfg['seller_email']:$order['email'];
+    verify(str_contains($mime,"To: $to\r\n") && str_contains($mime,'multipart/alternative') &&
+        str_contains($mime,base64_encode(substr(messageFor($order,$sales),0,30))),'Correo multipart al destinatario correcto');
+}
+verify(str_contains(orderHtml($order,true),'8112345678') && !str_contains(orderHtml($order,true),$cfg['clabe']),'Aviso de ventas sin CLABE');
+$order['status']='pagado';
+verify(!str_contains(orderHtml($order,false),'Enviar comprobante'),'Pedido pagado sin solicitud de pago');
