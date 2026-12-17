@@ -32,7 +32,7 @@ function admin(string $route,array $b): array {
             break;
         case 'admin/product':
             $image=field($b,'image',1000,false);
-            $localPhoto=$mode==='demo' && preg_match('~^demo/[0-9]{2}\.jpg$~D',$image) && is_file(dirname($_SERVER['SCRIPT_FILENAME']).'/'.$image);
+            $localPhoto=preg_match('~^demo/[0-9]{2}\.jpg$~D',$image) && is_file(dirname($_SERVER['SCRIPT_FILENAME']).'/'.$image);
             ensure(!$image || $localPhoto || (filter_var($image,FILTER_VALIDATE_URL)&&str_starts_with($image,'https://')),'Imagen HTTPS inválida');
             $price=$b['price']??null;
             $stock=$b['stock']??null;
@@ -89,5 +89,5 @@ function admin(string $route,array $b): array {
             break;
         default: throw new RequestError('Ruta desconocida',404);
     }
-    return catalog(true);
+    return catalog(true,(array)($b['paging']??[]));
 }

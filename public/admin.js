@@ -1,9 +1,61 @@
 import {$,money,node,action,api} from './common.js'
 const login=$('#login'), product=$('#product'), content=$('#content')
 let token='', editing=null
-async function request(route='',body={},message=''){
+const paging={orders:1,products:1}
+const tabs=[...document.querySelectorAll('[role=tab]')]
+function activate(tab){
+  for(const item of tabs){
+    const selected=item===tab
+    item.setAttribute('aria-selected',String(selected))
+    item.tabIndex=selected?0:-1
+    document.getElementById(item.getAttribute('aria-controls')).hidden=!selected
+  }
+}
+tabs.forEach((tab,i)=>{
+  tab.onclick=()=>activate(tab)
+  tab.onkeydown=event=>{
+    const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[event.key]
+    if(next===undefined)return
+    event.preventDefault()
+    activate(tabs[next])
+    tabs[next].focus()
+  }
+})
+activate(tabs[0])
+
+function paginate(key,{page,pages,total,offset,size}){
+  paging[key]=page
+  const bar=$('#'+key+'-pages')
+  bar.replaceChildren(node('span',total?(offset+1)+'–'+Math.min(total,offset+size)+' de '+total:''))
+  if(pages<=1)return
+  function add(label,target){
+    const button=action(label,async()=>{
+      if(await request('/orders',{},'',{...paging,[key]:target})){
+        const tab=$('#tab-'+key)
+        if(tab.getAttribute('aria-selected')==='true'){
+          tab.focus()
+          window.scrollTo(0,0)
+        }
+      }
+    })
+    button.disabled=target<1||target>pages
+    if(page===target)button.setAttribute('aria-current','page')
+    bar.append(button)
+  }
+  add('Anterior',page-1)
+  const numbers=[1,page-1,page,page+1,pages].filter(n=>n>0&&n<=pages)
+  let previous=0
+  for(const n of new Set(numbers)){
+    if(n>previous+1)bar.append(node('span','…'))
+    add(String(n),n)
+    previous=n
+  }
+  add('Siguiente',page+1)
+}
+
+async function request(route='',body={},message='',pages=paging){
   try{
-    const data=await api('admin'+route,body,token)
+    const data=await api('admin'+route,{...body,paging:pages},token)
     login.hidden=true
     login.reset()
     $('#panel').hidden=false
@@ -11,10 +63,17 @@ async function request(route='',body={},message=''){
       $('#content textarea').value=data.hero
       $('#fee').value=data.shipping===null?'':data.shipping/100
     }
-    if(route==='/product')product.reset()
+    if(route==='/product'){
+      product.reset()
+      activate($('#tab-products'))
+    }
+    if(data.paging){
+      for(const key of Object.keys(paging))paginate(key,data.paging[key])
+    }
     $('#notice').textContent=message
     const list=$('#list')
     list.replaceChildren()
+    if(!data.products.length)list.textContent='Aún no hay productos.'
     for(const p of data.products){
       const line=node('div',p.name+(p.active?'':' · Oculto'),'line')
       const row=node('div',money(p.price)+' · '+p.stock+' disponibles','row')
@@ -26,19 +85,27 @@ async function request(route='',body={},message=''){
         product.elements.image.value=p.image.replace(/^demo\/(\d{2}\.jpg)$/, '$1')
         product.elements.price.value=(p.price/100).toFixed(2)
         product.elements.active.checked=!!p.active
-        $('#editor').scrollIntoView()
+        $('#tab-editor').textContent='Editar producto'
+        activate($('#tab-editor'))
+        product.elements.title.focus()
+        window.scrollTo(0,0)
       }))
       line.append(row)
       list.append(line)
     }
     const orders=$('#orders')
+    const expanded=new Set([...orders.querySelectorAll('details[open]')].map(el=>el.id))
     orders.replaceChildren()
     if(!data.orders.length)orders.textContent='Aún no hay pedidos.'
     for(const o of data.orders){
       const number='DM-'+o.id.slice(0,12).toUpperCase()
-      const line=node('div','','line')
-      line.append(node('strong',number+' · '+(o.status==='simulado'?'registrado':o.status)+' · '+money(o.total)),
-        node('p',new Date(o.created).toLocaleString('es-MX')+' · '+o.email),
+      const line=node('details','','line')
+      line.id='order-'+o.id
+      line.open=expanded.has(line.id)
+      const summary=node('summary','')
+      summary.append(node('strong',number+' · '+(o.status==='simulado'?'registrado':o.status)+' · '+money(o.total)),
+        node('span',new Date(o.created).toLocaleString('es-MX')+' · '+o.email))
+      line.append(summary,
         node('div',JSON.parse(o.items).map(i=>i.qty+' × '+i.name).join(', ')))
       const d=JSON.parse(o.delivery)
       const destination=d.method==='envio'?'Envío '+money(o.shipping)+' · '+[d.street,d.district,d.city,d.state,d.zip].join(', '):'Recoger en laboratorio'
@@ -76,6 +143,7 @@ async function request(route='',body={},message=''){
       }))
       orders.append(line)
     }
+    return true
   }catch(e){$('#notice').textContent=e.message}
 }
 login.onsubmit=async e=>{
@@ -98,6 +166,7 @@ content.onsubmit=e=>{
 }
 product.onreset=()=>{
   editing=null
+  $('#tab-editor').textContent='Nuevo producto'
   $('#editor h2').textContent='Nuevo producto'
 }
 product.onsubmit=async e=>{

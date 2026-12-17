@@ -14,15 +14,34 @@ function field(array $data,string $key,int $limit,bool $required=true): string {
     return trim($s);
 }
 
-function catalog(bool $admin): array {
+function adminPage(string $table,int $requested): array {
+    global $mode;
+    $size=10;
+    $total=(int)query("SELECT COUNT(*) FROM $table WHERE shop=?",[$mode])->fetchColumn();
+    $pages=max(1,(int)ceil($total/$size));
+    $page=max(1,min($requested,$pages));
+    return compact('page','size','pages','total')+['offset'=>($page-1)*$size];
+}
+
+function catalog(bool $admin,array $paging=[]): array {
     global $mode;
     $content=query('SELECT hero,shipping FROM dm_content WHERE shop=?',[$mode])->fetch();
+    $limit='';
+    if ($admin && $paging) {
+        $inventory=adminPage('dm_products',(int)($paging['products']??1));
+        $orders=adminPage('dm_orders',(int)($paging['orders']??1));
+        $limit=" LIMIT {$inventory['size']} OFFSET {$inventory['offset']}";
+    }
     $products=query('SELECT id,name,description,image,price,stock,active FROM dm_products WHERE shop=?'.
-        ($admin?'':' AND active=1').' ORDER BY id',[$mode])->fetchAll();
+        ($admin?'':' AND active=1') . ' ORDER BY id'.$limit,[$mode])->fetchAll();
     $result=['demo'=>$mode==='demo','mode'=>$mode,'products'=>$products,'seller'=>sellerContact()]+$content;
     if ($admin) {
+        if ($paging) {
+            $result['paging']=['products'=>$inventory,'orders'=>$orders];
+            $limit=" LIMIT {$orders['size']} OFFSET {$orders['offset']}";
+        }
         $result['orders']=query("SELECT id,DATE_FORMAT(created,'%Y-%m-%dT%H:%i:%sZ') AS created,email,items,total,status,delivery,shipping
-            FROM dm_orders WHERE shop=? ORDER BY created DESC",[$mode])->fetchAll();
+            FROM dm_orders WHERE shop=? ORDER BY created DESC,id DESC$limit",[$mode])->fetchAll();
     }
     return $result;
 }

@@ -8,6 +8,7 @@
 <link rel="icon" href="inyector.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 <header><nav><a class="brand" href="index.html"><img src="martinez.jpeg" alt=""><span>Laboratorio Diesel <b>Martínez</b></span></a><a href="tienda.html">Ver tienda</a></nav></header>
@@ -17,14 +18,24 @@
 <form id="login"><label>Usuario<input name="user" autocomplete="username" required></label><label>Contraseña<input type="password" autocomplete="current-password" required></label><button>Entrar</button></form>
 <p role="status" id="notice"></p>
 <div id="panel" hidden>
-<div class="row"><a href="#orders">Ver pedidos ↓</a><button id="logout">Cerrar sesión</button></div>
-<section class="box">
+<div class="toolbar">
+<div role="tablist" aria-label="Administración">
+<button role="tab" id="tab-orders" aria-controls="sales" aria-selected="true">Pedidos</button>
+<button role="tab" id="tab-products" aria-controls="inventory">Productos</button>
+<button role="tab" id="tab-editor" aria-controls="editor">Nuevo producto</button>
+<button role="tab" id="tab-settings" aria-controls="settings">Ajustes</button>
+</div>
+<button id="logout">Cerrar sesión</button>
+</div>
+<section class="box" role="tabpanel" id="settings" aria-labelledby="tab-settings" hidden>
 <h2>Portada y envío</h2>
 <form id="content"><label>Descripción principal del laboratorio<textarea maxlength="350" placeholder="Deja el campo vacío para restaurar el texto original"></textarea></label><label>Tarifa nacional en MXN (vacío desactiva envíos, 0 ofrece envío gratis)<input type="number" min="0" max="99999" step=".01" id="fee"></label><button>Guardar cambios</button></form>
 </section>
-<div class="layout">
-<section class="box"><h2>Inventario</h2><div id="list"></div></section>
-<aside id="editor"><h2>Nuevo producto</h2>
+<section class="box" role="tabpanel" id="inventory" aria-labelledby="tab-products" hidden>
+<h2>Inventario</h2><div id="list"></div>
+<div class="pagination" id="products-pages" aria-label="Páginas de productos" role="navigation"></div>
+</section>
+<aside id="editor" role="tabpanel" aria-labelledby="tab-editor" hidden><h2>Nuevo producto</h2>
 <form id="product">
 <label>Nombre<input name="title" maxlength="100" required></label>
 <label>Descripción<textarea name="description" maxlength="500"></textarea></label>
@@ -34,9 +45,12 @@
 <label><input name="active" type="checkbox" checked> Visible en tienda</label>
 <div class="row"><button>Guardar</button><button type="reset">Nuevo</button></div>
 </form></aside>
-</div>
-<section class="box"><h2>Pedidos recientes</h2><button id="reload">Actualizar pedidos</button><div id="orders"></div></section>
+<section class="box" id="sales" role="tabpanel" aria-labelledby="tab-orders">
+<div class="row"><h2>Pedidos</h2><button id="reload">Actualizar pedidos</button></div>
+<div id="orders"></div>
+<div class="pagination" id="orders-pages" aria-label="Páginas de pedidos" role="navigation"></div>
+</section>
 </div>
 </main>
-<script type="module" src="admin.js?v=4"></script>
+<script type="module" src="admin.js?v=6"></script>
 </body></html>
