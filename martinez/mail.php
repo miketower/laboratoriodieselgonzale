@@ -39,8 +39,8 @@ function messageFor(array $o): string {
     $lines[]='Total: '.$price($o['total']);
     if ($o['status']==='pendiente') {
         if ($mode==='demo') {
-            $lines[]="\nConserva tu número de pedido para consultar la disponibilidad con el vendedor.";
-            $lines[]='No realices transferencias. No se ha enviado ningún correo.';
+            $lines[]="\nGuarda este número y compártelo con el vendedor para confirmar la disponibilidad y la entrega.";
+            $lines[]='Espera la confirmación del vendedor antes de transferir.';
             return implode("\n",$lines);
         }
         $lines[]="\nPedido pendiente de pago.";

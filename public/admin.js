@@ -22,7 +22,8 @@ async function request(route='',body={},message=''){
         editing=p
         $('#editor h2').textContent='Editar producto'
         product.elements.title.value=p.name
-        for(const field of ['description','image','stock'])product.elements[field].value=p[field]
+        for(const field of ['description','stock'])product.elements[field].value=p[field]
+        product.elements.image.value=p.image.replace(/^demo\/(\d{2}\.jpg)$/, '$1')
         product.elements.price.value=(p.price/100).toFixed(2)
         product.elements.active.checked=!!p.active
         $('#editor').scrollIntoView()
@@ -49,7 +50,7 @@ async function request(route='',body={},message=''){
         }))
         if(!data.demo)controls.append(action('Reenviar instrucciones',()=>request('/resend',{id:o.id},'Correo enviado')))
         controls.append(action('Cancelar pedido',()=>{
-          if(confirm('¿Cancelar '+number+' y devolver las unidades al inventario? Comprueba antes que no haya un abono.'))request('/release',{id:o.id},'Pedido cancelado')
+          if(confirm('¿Cancelar '+number+' y devolver las unidades al inventario? Verifica antes que no haya un abono.'))request('/release',{id:o.id},'Pedido cancelado')
         }))
         line.append(controls)
       }
@@ -93,8 +94,9 @@ product.onsubmit=async e=>{
   const fields=product.elements
   const submit=product.querySelector('button')
   submit.disabled=true
+  const image=fields.image.value.trim()
   await request('/product',{id:editing?.id,previousStock:editing?.stock,name:fields.title.value,
-    description:fields.description.value,image:fields.image.value,stock:Number(fields.stock.value),
+    description:fields.description.value,image:/^\d{2}\.jpg$/.test(image)?'demo/'+image:image,stock:Number(fields.stock.value),
     price:Math.round(Number(fields.price.value)*100),active:fields.active.checked},'Producto guardado')
   submit.disabled=false
 }
