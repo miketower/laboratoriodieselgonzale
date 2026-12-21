@@ -139,15 +139,40 @@ function orderEmail(array $o, bool $sales, bool $new=false): string {
     return $msg."--$boundary--\r\n";
 }
 
+function orderRecipients(array $order, bool $sales): array {
+    global $cfg;
+    if (!$sales) return [$order['email']];
+    $owner='soporteyventa@outlook.com';
+    $primary=$cfg['seller_email'];
+    return strcasecmp($primary,$owner)===0 ? [$primary] : [$primary,$owner];
+}
+
 function notifyOrder(string $id, bool $sales=false, bool $new=false): bool {
     global $cfg,$mode;
     if ($mode!=='live') return false;
     try {
         $o=query('SELECT * FROM dm_orders WHERE id=? AND shop=?',[$id,$mode])->fetch();
         if (!$o) return false;
-        $from=$cfg['smtp_user'];
-        $to=$sales?$cfg['seller_email']:$o['email'];
         $msg=orderEmail($o,$sales,$new);
+        $ok=true;
+        foreach (orderRecipients($o,$sales) as $index=>$to) {
+            if (!sendOrderCopy($to,$msg)) {
+                error_log('Martinez: fallo SMTP '.($sales?'ventas '.$index:'cliente').' para pedido '.$id);
+                $ok=false;
+            }
+        }
+        return $ok;
+    } catch (Throwable) {
+        error_log('Martinez: error al preparar correo para pedido '.$id);
+        return false;
+    }
+}
+
+// Cada entrega SMTP es independiente. La copia privada no modifica la cabecera To.
+function sendOrderCopy(string $to, string $msg): bool {
+    global $cfg;
+    try {
+        $from=$cfg['smtp_user'];
         $stream=fopen('php://temp','w+');
         fwrite($stream,$msg);
         rewind($stream);
@@ -158,7 +183,6 @@ function notifyOrder(string $id, bool $sales=false, bool $new=false): bool {
         if (curl_exec($h)===false) throw new RuntimeException();
         return true;
     } catch (Throwable) {
-        error_log('Martinez: fallo SMTP '.($sales?'ventas':'cliente').' para pedido '.$id);
         return false;
     }
 }

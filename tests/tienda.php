@@ -71,3 +71,9 @@ foreach ([false,true] as $sales) {
 verify(str_contains(orderHtml($order,true),'8112345678') && !str_contains(orderHtml($order,true),$cfg['clabe']),'Aviso de ventas sin CLABE');
 $order['status']='pagado';
 verify(!str_contains(orderHtml($order,false),'Enviar comprobante'),'Pedido pagado sin solicitud de pago');
+$owner='soporteyventa@outlook.com';
+verify(orderRecipients($order,true)===[$cfg['seller_email'],$owner],'Ventas y propietario reciben el aviso');
+verify(orderRecipients($order,false)===[$order['email']],'El correo del cliente no lleva copias');
+verify(!str_contains(orderEmail($order,false),$owner) && !str_contains(orderHtml($order,false),$owner),'Copia privada fuera del correo del cliente');
+$cfg['seller_email']=strtoupper($owner);
+verify(count(orderRecipients($order,true))===1,'Sin duplicar el correo del propietario');
