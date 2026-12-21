@@ -26,6 +26,8 @@ function checkTransferConfig(): void {
         'Las transferencias aún no están habilitadas. Contacta al vendedor.',503);
 }
 
+const PICKUP_MAP='https://www.google.com/maps/search/?api=1&query=25.76677,-100.38329';
+
 function messageFor(array $o, bool $sales=false): string {
     global $cfg,$mode;
     $number=orderNumber($o['id']);
@@ -44,6 +46,10 @@ function messageFor(array $o, bool $sales=false): string {
     foreach (json_decode($o['items'],true) as $p)
         $lines[]=$p['qty'].' × '.$p['name'].' — '.$price($p['qty']*$p['price']);
     $lines[]=$delivery['method']==='envio'?'Envío nacional: '.$price($o['shipping']):'Recolección en el laboratorio';
+    if ($delivery['method']==='recoger') {
+        $lines[]='Heliotropo #9620, Fomerrey 116, San Bernabé, Monterrey, Nuevo León, México, C.P. 64106';
+        $lines[]=PICKUP_MAP;
+    }
     $lines[]='Total: '.$price($o['total']);
     if ($sales) {
         if ($o['status']==='pendiente') $lines[]="Confirma la disponibilidad y la entrega con el cliente. Verifica el abono antes de marcar el pedido como pagado.";
@@ -90,6 +96,10 @@ function orderHtml(array $o, bool $sales): string {
 <div style="padding:22px;line-height:1.55;overflow-wrap:anywhere">
 HTML;
     foreach (array_slice(explode("\n",messageFor($o,$sales)),3) as $line) {
+        if ($line===PICKUP_MAP) {
+            $html.='<a style="color:#086b42;font-weight:bold" href="'.$escape(PICKUP_MAP).'">Ver en Google Maps</a>';
+            continue;
+        }
         if (str_starts_with($line,'WhatsApp: +')) {
             $html.='<p>WhatsApp · +'.sellerContact()['phone'].'</p>';
             continue;

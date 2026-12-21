@@ -96,6 +96,8 @@ function render(){
   }
   if(!count)items.textContent='Tu carrito está vacío.'
   $('#count').textContent='Carrito ('+count+')'
+  const pickup=$('#pickup')
+  if(pickup)pickup.hidden=method.value!=='recoger'
   $('#address').disabled=$('#address').hidden=method.value!=='envio'
   $('#fee').textContent=money(count?shipping():0)
   $('#total').textContent=money(total+(count?shipping():0))
