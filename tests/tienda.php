@@ -23,6 +23,7 @@ verify($dsn && preg_match('/dbname=\w+_test(;|$)/',$dsn),'Base de prueba con suf
 $db=new PDO($dsn,getenv('TEST_USER'),(string)getenv('TEST_PASSWORD'),[PDO::ATTR_EMULATE_PREPARES=>false]);
 require __DIR__.'/../martinez/store.php';
 require __DIR__.'/../martinez/mail.php';
+require __DIR__.'/../martinez/admin.php';
 $mode='demo';
 verify(count(catalog(false)['products'])===3,'Catálogo de ejemplo');
 $body=['contacted'=>true,'email'=>'demo@example.com','delivery'=>['method'=>'recoger','phone'=>'8100000000','name'=>'Demo'],
@@ -36,13 +37,25 @@ verify(rejected(fn()=>checkout($bad),409)&&catalog(false)['products'][0]['stock'
 $bad=$body;
 unset($bad['contacted']);
 verify(rejected(fn()=>checkout($bad),400),'Contacto previo obligatorio');
+setProductVisibility(1,false);
+verify(count(catalog(false)['products'])===2 && count(catalog(true)['products'])===3,'Ocultar conserva el inventario');
+verify(rejected(fn()=>checkout($body),409),'Un carrito anterior no puede comprar productos ocultos');
+setProductVisibility(1,true);
 $result=checkout($body);
 $order=query('SELECT * FROM dm_orders')->fetch(PDO::FETCH_ASSOC);
 verify($order['status']==='pendiente' && $order['total']===1300000,'Pedido pendiente en centavos');
 verify($result['number']===orderNumber($order['id']) && str_contains($result['preview'],$result['number']) && !$result['sent'],'Vista previa sin envío');
 verify(rejected(fn()=>checkout($body),409),'Sin sobreventa');
+verify(rejected(fn()=>deleteProduct(1),409),'Pedido pendiente impide eliminar el producto');
+setProductVisibility(1,false);
 releaseOrder($order['id']);
+setProductVisibility(1,true);
 verify(rejected(fn()=>releaseOrder($order['id']),409)&&catalog(false)['products'][0]['stock']===4,'Cancelación sin duplicar stock');
+$mode='live';
+verify(rejected(fn()=>deleteProduct(3),404),'Protección entre tiendas');
+$mode='demo';
+deleteProduct(3);
+verify(count(catalog(true)['products'])===2,'Eliminar retira el producto del inventario');
 $body['delivery']+=['street'=>'A','city'=>'Monterrey','district'=>'Centro','state'=>'NL','zip'=>'64000'];
 $body['delivery']['method']='envio';
 verify(rejected(fn()=>checkout($body),409),'Tarifa incorrecta rechazada');

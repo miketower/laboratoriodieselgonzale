@@ -12,7 +12,7 @@
 #orders summary strong{margin-right:12px}
 #orders .row{margin:12px 0;justify-content:flex-start}
 #orders code{font-size:13px}
-#list .line{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;font-weight:bold}
+#list .line{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:8px;font-weight:bold}
 #list .row{font-weight:normal}
 .pagination{margin-top:20px;justify-content:center}
 .pagination span:first-child{margin-right:auto;font-size:14px}
@@ -26,3 +26,8 @@
  .pagination button{min-width:34px;padding:10px 7px}
  .box,#editor{padding:15px}
 }
+
+#list .row{justify-content:flex-end}
+#list .delete-product{color:#a52112;border-color:#e6b7b1}
+#list .delete-product:hover{background:#a52112;color:white}
+@media(max-width:720px){#list .row{justify-content:flex-start}}

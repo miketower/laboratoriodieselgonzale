@@ -90,6 +90,22 @@ async function request(route='',body={},message='',pages=paging){
         product.elements.title.focus()
         window.scrollTo(0,0)
       }))
+      const visibility=action(p.active?'Ocultar':'Mostrar',async()=>{
+        const active=!p.active
+        visibility.disabled=true
+        const ok=await request('/visibility',{id:p.id,active},active?'Producto visible en la tienda':'Producto oculto en la tienda')
+        if(ok&&editing?.id===p.id)product.elements.active.checked=active
+        visibility.disabled=false
+      })
+      const remove=action('Eliminar',async()=>{
+        if(!confirm('¿Eliminar definitivamente «'+p.name+'» del inventario? Esta acción no se puede deshacer. Para retirarlo temporalmente, usa Ocultar.'))return
+        remove.disabled=true
+        const ok=await request('/delete-product',{id:p.id},'Producto eliminado')
+        if(ok&&editing?.id===p.id)product.reset()
+        remove.disabled=false
+      })
+      remove.className='delete-product'
+      row.append(visibility,remove)
       line.append(row)
       list.append(line)
     }

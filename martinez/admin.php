@@ -30,6 +30,12 @@ function admin(string $route,array $b): array {
         case 'admin':
         case 'admin/orders':
             break;
+        case 'admin/visibility':
+            setProductVisibility($b['id']??null,$b['active']??null);
+            break;
+        case 'admin/delete-product':
+            deleteProduct($b['id']??null);
+            break;
         case 'admin/product':
             $image=field($b,'image',1000,false);
             $localPhoto=preg_match('~^demo/[0-9]{2}\.jpg$~D',$image) && is_file(dirname($_SERVER['SCRIPT_FILENAME']).'/'.$image);
@@ -90,4 +96,28 @@ function admin(string $route,array $b): array {
         default: throw new RequestError('Ruta desconocida',404);
     }
     return catalog(true,(array)($b['paging']??[]));
+}
+
+function setProductVisibility(mixed $id,mixed $active): void {
+    global $mode;
+    ensure(is_int($id) && $id>0 && is_bool($active));
+    $updated=query('UPDATE dm_products SET active=? WHERE id=? AND shop=?',[(int)$active,$id,$mode]);
+    ensure($updated->rowCount()===1,'Producto no disponible. Actualiza el inventario.',409);
+}
+
+function deleteProduct(mixed $id): void {
+    global $mode,$db;
+    ensure(is_int($id) && $id>0);
+    $db->beginTransaction();
+    // El checkout bloquea la misma fila antes de reservar unidades.
+    ensure(query('SELECT id FROM dm_products WHERE id=? AND shop=? FOR UPDATE',[$id,$mode])->fetchColumn(),
+        'Producto no encontrado.',404);
+    $pending=query("SELECT items FROM dm_orders WHERE shop=? AND status='pendiente'",[$mode]);
+    while (($items=$pending->fetchColumn())!==false) {
+        foreach (json_decode($items,true,512,JSON_THROW_ON_ERROR) as $item) {
+            ensure((int)$item['id']!==$id,'Hay pedidos pendientes con este producto. Puedes ocultarlo mientras se resuelven.',409);
+        }
+    }
+    query('DELETE FROM dm_products WHERE id=? AND shop=?',[$id,$mode]);
+    $db->commit();
 }
